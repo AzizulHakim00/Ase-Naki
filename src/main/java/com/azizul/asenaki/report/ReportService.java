@@ -61,6 +61,8 @@ public class ReportService {
   }
 
   public boolean canManage(UtilityReport report, String email, boolean admin) {
+    if (admin && com.azizul.asenaki.config.DemoAccountsSeeder.ADMIN_EMAIL.equalsIgnoreCase(email))
+      return com.azizul.asenaki.config.DemoAccountsSeeder.isDemo(report.getReporter().getEmail());
     return admin
         || (email != null
             && Objects.equals(

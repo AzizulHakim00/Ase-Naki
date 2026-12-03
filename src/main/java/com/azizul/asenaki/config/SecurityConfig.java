@@ -52,7 +52,12 @@ public class SecurityConfig {
             form ->
                 form.loginPage("/login")
                     .usernameParameter("email")
-                    .defaultSuccessUrl("/", true)
+                    .successHandler((request, response, authentication) -> {
+                      String destination = DemoAccountsSeeder.ADMIN_EMAIL.equalsIgnoreCase(authentication.getName())
+                          ? "/admin" : DemoAccountsSeeder.USER_EMAIL.equalsIgnoreCase(authentication.getName())
+                          ? "/dashboard" : "/";
+                      response.sendRedirect(destination);
+                    })
                     .failureUrl("/login?error")
                     .permitAll())
         .logout(logout -> logout.logoutSuccessUrl("/?logout").permitAll())

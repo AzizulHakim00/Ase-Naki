@@ -13,6 +13,10 @@ import org.springframework.stereotype.Component;
 public class DemoAccountsSeeder implements CommandLineRunner {
   public static final String USER_EMAIL = "showcase.user@asenaki.bd";
   public static final String ADMIN_EMAIL = "showcase.admin@asenaki.bd";
+  public static boolean isDemo(String email) {
+    return USER_EMAIL.equalsIgnoreCase(email) || ADMIN_EMAIL.equalsIgnoreCase(email);
+  }
+
   private final UserRepository users;
   private final PasswordEncoder passwords;
 

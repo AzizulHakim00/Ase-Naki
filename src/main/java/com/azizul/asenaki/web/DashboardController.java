@@ -80,14 +80,20 @@ public class DashboardController {
   @GetMapping("/admin")
   public String admin(Model model, Authentication auth) {
     if (com.azizul.asenaki.config.DemoAccountsSeeder.ADMIN_EMAIL.equalsIgnoreCase(auth.getName())) {
-      model.addAttribute("flags", java.util.List.of());
+      var demoIds = java.util.stream.Stream.of(
+          com.azizul.asenaki.config.DemoAccountsSeeder.USER_EMAIL,
+          com.azizul.asenaki.config.DemoAccountsSeeder.ADMIN_EMAIL)
+          .map(userRepo::findByEmailIgnoreCase).flatMap(java.util.Optional::stream)
+          .map(UserAccount::getId).toList();
+      model.addAttribute("flags", flags.findByUserIdInAndReportIdIn(demoIds,
+          reports.findAll((r,q,cb) -> r.get("reporter").get("id").in(demoIds))
+              .stream().map(UtilityReport::getId).toList(),
+          org.springframework.data.domain.PageRequest.of(0,100)));
       model.addAttribute("users", java.util.stream.Stream.of(
           com.azizul.asenaki.config.DemoAccountsSeeder.USER_EMAIL,
           com.azizul.asenaki.config.DemoAccountsSeeder.ADMIN_EMAIL)
           .map(userRepo::findByEmailIgnoreCase).flatMap(java.util.Optional::stream).toList());
-      model.addAttribute("reports", reports.findAll((r,q,cb) -> cb.and(
-          cb.isFalse(r.get("hidden")), cb.equal(r.get("reporter").get("email"),
-          com.azizul.asenaki.config.DemoAccountsSeeder.USER_EMAIL)),
+      model.addAttribute("reports", reports.findAll((r,q,cb) -> r.get("reporter").get("id").in(demoIds),
           org.springframework.data.domain.PageRequest.of(0,100)).getContent());
       return "admin";
     }
@@ -128,6 +134,7 @@ public class DashboardController {
   @Transactional
   public String toggle(@PathVariable Long id, Authentication auth) {
     var u = userRepo.findById(id).orElseThrow();
+    requireDemoScope(auth, u.getEmail());
     if (u.getRole() == UserRole.ADMIN)
       throw new IllegalArgumentException("Administrator accounts cannot be disabled here.");
     u.setEnabled(!u.isEnabled());
@@ -137,10 +144,16 @@ public class DashboardController {
 
   @PostMapping("/admin/reports/{id}/visibility")
   @Transactional
-  public String visibility(@PathVariable Long id) {
+  public String visibility(@PathVariable Long id, Authentication auth) {
     var report = reports.findById(id).orElseThrow();
+    requireDemoScope(auth, report.getReporter().getEmail());
     report.setHidden(!report.isHidden());
     reports.save(report);
     return "redirect:/admin";
+  }
+  private void requireDemoScope(Authentication auth, String targetEmail) {
+    if (com.azizul.asenaki.config.DemoAccountsSeeder.ADMIN_EMAIL.equalsIgnoreCase(auth.getName())
+        && !com.azizul.asenaki.config.DemoAccountsSeeder.isDemo(targetEmail))
+      throw new org.springframework.security.access.AccessDeniedException("Use demonstration data for this action.");
   }
 }
