@@ -57,7 +57,10 @@ public class IntelligenceController {
                 (r, q, cb) ->
                     cb.and(
                         cb.isFalse(r.get("hidden")),
-                        cb.greaterThan(r.get("reportedAt"), LocalDateTime.now().minusHours(24))),
+                        cb.or(
+                            cb.greaterThan(r.get("reportedAt"), LocalDateTime.now().minusHours(24)),
+                            cb.greaterThan(
+                                r.get("updatedAt"), LocalDateTime.now().minusHours(24)))),
                 org.springframework.data.domain.PageRequest.of(
                     0, 500, org.springframework.data.domain.Sort.by("reportedAt").descending()))
             .getContent();
@@ -78,7 +81,10 @@ public class IntelligenceController {
       var list = entry.getValue();
       var fresh =
           list.stream()
-              .filter(x -> x.getReportedAt().isAfter(LocalDateTime.now().minusMinutes(60)))
+              .filter(
+                  x ->
+                      (x.getUpdatedAt() == null ? x.getReportedAt() : x.getUpdatedAt())
+                          .isAfter(LocalDateTime.now().minusMinutes(60)))
               .toList();
       boolean working = fresh.stream().anyMatch(x -> x.getStatus() == UtilityStatus.AVAILABLE),
           affected = fresh.stream().anyMatch(x -> x.getStatus() != UtilityStatus.AVAILABLE);

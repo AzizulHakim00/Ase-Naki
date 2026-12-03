@@ -23,6 +23,11 @@ public class InvestigationService {
 
   public synchronized Investigation investigate(String question, Long areaId, String email) {
     var user = users.findByEmail(email);
+    for (var cached : history.findTop10ByUserIdOrderByCreatedAtDesc(user.getId()))
+      if (cached.isAiAvailable()
+          && cached.getCreatedAt().isAfter(LocalDateTime.now().minusMinutes(5))
+          && java.util.Objects.equals(cached.getAreaId(), areaId)
+          && java.util.Objects.equals(cached.getQuestion(), question)) return cached;
     if (limits.getOrDefault(user.getId(), Instant.EPOCH).isAfter(Instant.now().minusSeconds(60)))
       throw new IllegalArgumentException("Please wait one minute before another investigation.");
     if (question == null || question.strip().length() < 5 || question.length() > 500)
