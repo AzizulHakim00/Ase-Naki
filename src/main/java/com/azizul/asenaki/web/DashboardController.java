@@ -25,7 +25,10 @@ public class DashboardController {
   public String dashboard(Authentication auth, Model model) {
     var u = users.findByEmail(auth.getName());
     model.addAttribute("account", u);
-    model.addAttribute("areas", areas.findAllByOrderByNameAsc());
+    var availableAreas = areas.findAllByOrderByNameAsc();
+    model.addAttribute("areas", availableAreas);
+    model.addAttribute("hasUnfollowedAreas", availableAreas.stream().anyMatch(a -> !u.getFollowedAreas().contains(a.getId())));
+    model.addAttribute("reportCount", reports.count((r,q,cb) -> cb.equal(r.get("reporter").get("id"), u.getId())));
     model.addAttribute(
         "mine",
         reports
@@ -85,9 +88,13 @@ public class DashboardController {
           com.azizul.asenaki.config.DemoAccountsSeeder.ADMIN_EMAIL)
           .map(userRepo::findByEmailIgnoreCase).flatMap(java.util.Optional::stream)
           .map(UserAccount::getId).toList();
-      model.addAttribute("flags", flags.findByUserIdInAndReportIdIn(demoIds,
-          reports.findAll((r,q,cb) -> r.get("reporter").get("id").in(demoIds))
-              .stream().map(UtilityReport::getId).toList(),
+      var demoReportIds = reports.findAll((r,q,cb) -> r.get("reporter").get("id").in(demoIds))
+          .stream().map(UtilityReport::getId).toList();
+      model.addAttribute("accountCount", demoIds.size());
+      model.addAttribute("reportCount", demoReportIds.size());
+      model.addAttribute("hiddenCount", reports.count((r,q,cb) -> cb.and(r.get("reporter").get("id").in(demoIds), cb.isTrue(r.get("hidden")))));
+      model.addAttribute("flagCount", flags.countByUserIdInAndReportIdIn(demoIds, demoReportIds));
+      model.addAttribute("flags", flags.findByUserIdInAndReportIdIn(demoIds, demoReportIds,
           org.springframework.data.domain.PageRequest.of(0,100)));
       model.addAttribute("users", java.util.stream.Stream.of(
           com.azizul.asenaki.config.DemoAccountsSeeder.USER_EMAIL,
@@ -97,6 +104,10 @@ public class DashboardController {
           org.springframework.data.domain.PageRequest.of(0,100)).getContent());
       return "admin";
     }
+    model.addAttribute("accountCount", userRepo.count());
+    model.addAttribute("reportCount", reports.count());
+    model.addAttribute("hiddenCount", reports.count((r,q,cb) -> cb.isTrue(r.get("hidden"))));
+    model.addAttribute("flagCount", flags.count());
     model.addAttribute(
         "flags",
         flags.findAll(org.springframework.data.domain.PageRequest.of(0, 100)).getContent());
