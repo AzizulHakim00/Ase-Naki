@@ -12,4 +12,4 @@ RUN addgroup -S spring && adduser -S spring -G spring
 COPY --from=build /app/target/ase-naki-*.jar app.jar
 USER spring
 EXPOSE 8080
-ENTRYPOINT ["java", "-jar", "app.jar"]
+ENTRYPOINT ["java", "-Duser.timezone=Asia/Dhaka", "-jar", "app.jar"]

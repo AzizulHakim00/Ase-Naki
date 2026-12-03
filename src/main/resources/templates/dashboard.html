@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Ase Naki? | Utility reports</title>
+    <link rel="icon" type="image/webp" th:href="@{/images/app-icon.webp}">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+          rel="stylesheet"
+          integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB"
+          crossorigin="anonymous">
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+    <link rel="preload" as="image" type="image/webp"
+          th:href="@{/images/ase-naki-hero.webp}" fetchpriority="high">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head><body><header th:replace="~{fragments/layout :: navbar}"></header><main class="container workspace"><span class="eyebrow eyebrow-dark">Your neighbourhood</span><h1 th:text="${'Welcome, '+account.name}"></h1><div class="action-row"><a class="btn btn-brand" href="/reports/add">Share a status</a><a class="btn btn-soft" href="/assistant">Investigate an issue</a></div>
+<section class="panel"><h2>Follow an area</h2><p>Follow or unfollow an area to control your update feed.</p><form class="action-row" th:action="@{/dashboard/follow}" method="post"><select name="areaId" aria-label="Follow area"><option th:each="a:${areas}" th:value="${a.id}" th:text="${a.displayName + (account.followedAreas.contains(a.id) ? ' — following' : '')}"></option></select><button class="btn btn-brand">Follow / unfollow</button></form></section>
+<section class="panel"><h2>Updates in followed areas</h2><p th:if="${notifications.empty}">You're caught up. Follow an area to receive updates here.</p><article class="feed-item" th:each="n:${notifications}"><a th:href="@{/reports/{id}(id=${n.id})}" th:text="${n.area.name + ' · ' + n.utilityType.label + ' · ' + n.status.label}"></a><small th:text="${#temporals.format(n.updatedAt,'dd MMM HH:mm')}"></small></article><form th:action="@{/dashboard/read}" method="post"><button class="btn btn-soft">Mark updates as read</button></form></section>
+<section class="panel"><h2>Your reports</h2><p th:if="${mine.empty}">You haven't shared a report yet.</p><article class="feed-item" th:each="r:${mine}"><a th:href="@{/reports/{id}(id=${r.id})}" th:text="${r.area.name + ' · ' + r.utilityType.label}"></a><span th:text="${r.status.label}"></span><a th:href="@{/reports/{id}/edit(id=${r.id})}">Edit</a></article><small>Showing your latest 50 reports.</small></section></main><footer th:replace="~{fragments/layout :: footer}"></footer></body></html>

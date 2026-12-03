@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Ase Naki? | Utility reports</title>
+    <link rel="icon" type="image/webp" th:href="@{/images/app-icon.webp}">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+          rel="stylesheet"
+          integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB"
+          crossorigin="anonymous">
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+    <link rel="preload" as="image" type="image/webp"
+          th:href="@{/images/ase-naki-hero.webp}" fetchpriority="high">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head><body><header th:replace="~{fragments/layout :: navbar}"></header><main class="container workspace"><span class="eyebrow eyebrow-dark">Evidence-based assistance</span><h1>Investigate a utility issue</h1><p>The assistant checks saved observations, official notices and national signals. It can be wrong; use the evidence links to verify. AI availability depends on capacity.</p><p class="alert alert-warning" th:if="${message}" th:text="${message}"></p><form class="panel" th:action="@{/assistant}" method="post"><label for="agentArea">Area</label><select class="form-select" id="agentArea" name="areaId"><option value="">All supported areas</option><option th:each="a:${areas}" th:value="${a.id}" th:text="${a.displayName}"></option></select><label for="question">Your question</label><textarea class="form-control" id="question" name="question" minlength="5" maxlength="500" required placeholder="মিরপুরে ইন্টারনেট সমস্যার কোনো তথ্য আছে?"></textarea><button class="btn btn-brand mt-3">Investigate available evidence</button><small class="d-block mt-2">One investigation per minute. Each investigation has a limited tool budget.</small></form><article class="panel" th:each="run:${history}"><h2 th:text="${run.question}"></h2><span class="status-pill" th:classappend="${run.aiAvailable?'status-available':'status-warning'}" th:text="${run.aiAvailable?'AI-assisted investigation':'AI unavailable'}"></span><p class="answer" th:text="${run.answer}"></p><small th:text="${#temporals.format(run.createdAt,'dd MMM yyyy HH:mm')}"></small><details><summary>Evidence and tools consulted</summary><pre th:text="${run.trace}"></pre></details></article><h2>Notice references</h2><article class="panel" th:each="e:${evidence}"><span class="status-pill status-warning" th:text="${e.reviewed?'Source reviewed · check notice dates':'Notice awaiting review'}"></span><h3 th:text="${e.title}"></h3><p>Collection time is not the publication date or the interruption date.</p><a th:href="${e.url}" target="_blank" rel="noopener noreferrer">Read original notice ↗</a><small th:text="${'Evidence N'+e.id+' · Collected '+#temporals.format(e.fetchedAt,'dd MMM yyyy HH:mm')}"></small></article></main><footer th:replace="~{fragments/layout :: footer}"></footer></body></html>

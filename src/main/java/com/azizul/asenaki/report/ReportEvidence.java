@@ -22,22 +22,27 @@ import org.hibernate.type.SqlTypes;
 @Table(name = "app_report_files")
 public class ReportEvidence {
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+  @Id
+  @GeneratedValue(strategy = GenerationType.IDENTITY)
+  private Long id;
 
-    @Column(nullable = false, length = 200)
-    private String fileName;
+  @Column(nullable = false, length = 200)
+  private String fileName;
 
-    @Column(nullable = false, length = 100)
-    private String contentType;
+  @Column(nullable = false, length = 100)
+  private String contentType;
 
-    @JdbcTypeCode(SqlTypes.VARBINARY)
-    @Column(nullable = false, length = 5_242_880)
-    private byte[] fileData;
+  @JdbcTypeCode(SqlTypes.VARBINARY)
+  @Column(length = 5_242_880)
+  private byte[] fileData;
 
-    // Many uploaded files can belong to one report.
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "report_id", nullable = false)
-    private UtilityReport report;
+  @Column(length = 1000)
+  private String secureUrl;
+
+  private String publicId;
+
+  // Many uploaded files can belong to one report.
+  @ManyToOne(fetch = FetchType.LAZY)
+  @JoinColumn(name = "report_id", nullable = false)
+  private UtilityReport report;
 }

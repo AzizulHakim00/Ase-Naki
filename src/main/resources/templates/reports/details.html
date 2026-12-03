@@ -36,7 +36,7 @@
                   th:text="${report.status.label}"></span>
         </div>
 
-        <hr>
+        <div class="action-row" th:if="${canManage}"><a class="btn btn-brand" th:href="@{/reports/{id}/edit(id=${report.id})}">Edit report</a><form th:action="@{/reports/{id}/delete(id=${report.id})}" method="post" onsubmit="return confirm('Delete this report and its photo?')"><button class="btn btn-outline-danger">Delete report</button></form></div><p class="alert alert-warning" th:if="${report.reportedAt.isBefore(T(java.time.LocalDateTime).now().minusHours(1))}">This observation is over an hour old. Current conditions may differ.</p><hr>
         <h2>What was reported</h2>
         <p class="details-description" th:text="${report.description}"></p>
 
@@ -55,7 +55,7 @@
                 </a>
             </div>
         </div>
-    </article>
+<details><summary>Report a concern</summary><form th:action="@{/reports/{id}/flag(id=${report.id})}" method="post"><label for="reason">Why should this report be reviewed?</label><input class="form-control" name="reason" id="reason" minlength="5" maxlength="300" required><button class="btn btn-soft mt-2">Submit for review</button><small>Sign in is required. Your reason is visible to administrators.</small></form></details></article>
 </main>
 
 <footer th:replace="~{fragments/layout :: footer}"></footer>

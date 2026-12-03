@@ -1,236 +1,78 @@
-# Ase Naki?
+# Ase Naki — Community Utility Intelligence
 
-**Ase Naki?** is a Spring Boot class project for checking electricity, gas, water, broadband, and mobile-network conditions in Bangladesh. It combines automatic public service-status signals with local community reports so the application remains useful even when nobody submits a new report.
+A Spring Boot website for utility observations in Bangladesh, with PostgreSQL persistence, Cloudinary evidence photographs, official-source collection and a bounded Groq investigation assistant.
 
-![Ase Naki app icon](src/main/resources/static/images/app-icon.png)
+## What works
 
-## What the application monitors
+- Registration and BCrypt authentication; CSRF-protected forms; disabled-account access revocation.
+- Owner/admin report editing and deletion, optimistic concurrency protection, image validation, search and 12-item pagination.
+- Cloudinary upload, replacement and deletion; unsuccessful asset deletion is queued for retry. Legacy database images remain readable.
+- Personal dashboard, followed areas, in-app update feed and mark-as-read.
+- Administrator account controls, report visibility moderation and user concern flags.
+- Area/utility/provider observation groups with distinct-account counts, conflicting reports and a 60-minute freshness window. Counts do not verify account independence.
+- Saved Power Grid Bangladesh, IODA and optional Cloudflare Radar signals.
+- Official HTML notice collection from Titas, DESCO and WASA, with source-health history, URL/title fingerprints and review drafts. Provider websites may block requests or change structure.
+- Groq tool-calling investigations: read community reports, notice excerpts and national context. Maximum three tool rounds, three calls per round, per-user cooldown and configurable daily instance budget. Both keys are tried for availability; shared organization limits still apply.
+- Evidence trace and investigation history. Answers render as escaped text; AI never executes arbitrary URLs or publishes incident state.
 
-The project keeps the original community-report workflow and adds a small automatic monitoring layer:
+## Run
 
-- **Power Grid Bangladesh PLC**: national electricity demand, supply, and reported load shedding.
-- **IODA (Georgia Tech)**: recent Internet outage alerts related to Bangladesh.
-- **Cloudflare Radar**: recent Bangladesh Internet outage annotations when a free Radar API token is configured.
-- **Community reports**: local electricity, gas, water, broadband, and mobile-network updates from signed-in users.
+Java **21 JDK** required. `./mvnw verify` runs the test suite. `./mvnw spring-boot:run` starts the application at http://localhost:8080 using local H2 persistence.
 
-A normal homepage request reads the most recent saved monitoring snapshot from the database. It does not wait for external APIs, so a slow or unavailable provider does not make the homepage slow or unavailable.
-
-## Why this version is easy to follow
-
-The community feature still follows the familiar flow:
-
-```text
-HTML form -> Controller -> Service -> Repository -> Database
-```
-
-Automatic monitoring follows a similarly simple flow:
-
-```text
-Free public source -> Monitoring service -> Repository -> Database -> Homepage
-```
-
-The project intentionally avoids IoT devices, machine learning, paid APIs, SMS, WebSockets, complex moderation, and feeder-level electricity prediction.
-
-## Main features
-
-- Spring Boot MVC and Thymeleaf
-- Spring Data JPA repositories
-- Spring Validation with `@Valid`, `BindingResult`, and normal validation annotations
-- Database registration and login with Spring Security
-- BCrypt password hashing
-- Optional JPG, PNG, or WebP evidence upload up to 5 MB
-- Uploaded images saved inside the database
-- Automatic national power-status collection
-- Automatic Internet-status checks using IODA and optional Cloudflare Radar
-- Persisted monitoring snapshots with graceful unavailable states
-- Rate-limited monitoring-refresh endpoint for GitHub Actions
-- Optional secret-authenticated forced refresh for maintenance
-- H2 database for local classroom use
-- Neon PostgreSQL for the deployed application
-- Responsive Bootstrap interface and Bootstrap Icons
-- Docker, Render Blueprint, and GitHub Actions
-
-## Simple package guide
-
-```text
-com.azizul.asenaki
-├── config       Security, database connection, and sample data
-├── location     Area entity and repository
-├── monitoring   Automatic status sources, snapshots, aggregation, and refresh
-├── report       Report entity, form, repository, and service
-├── user         User entity, registration, authentication, and service
-└── web          Small MVC/controllers, including the refresh endpoint
-```
-
-## Database relationships
-
-The project demonstrates the three requested JPA relationships:
-
-```text
-One-to-one
-UserAccount 1 -------- 1 UserProfile
-
-One-to-many / many-to-one
-UserAccount 1 -------- * UtilityReport
-Area        1 -------- * UtilityReport
-UtilityReport 1 ------ * ReportEvidence
-```
-
-- `@OneToOne`: one user has one profile.
-- `@OneToMany`: one user or area can have many reports; one report can have many images.
-- `@ManyToOne`: many reports belong to one user and one area; many images belong to one report.
-
-Monitoring snapshots are independent time-series records and do not change the classroom relationship examples above.
-
-## Run locally
-
-Requirement: Java 21 or newer.
-
-Windows:
-
-```powershell
-./mvnw.cmd spring-boot:run
-```
-
-macOS or Linux:
+For a local demonstration only:
 
 ```bash
-./mvnw spring-boot:run
+APP_DEMO_ENABLED=true APP_ADMIN_PASSWORD='choose-a-local-password' ./mvnw spring-boot:run
 ```
 
-Open `http://localhost:8080`.
+The demonstration user is `demo@asenaki.bd` / `Demo123!`. Demo data and the demo user are disabled by default. Administrator identity is `admin@asenaki.bd`, seeded only when `APP_ADMIN_PASSWORD` is configured. Existing passwords are not reset on restart. Production admin-password rotation must update the stored password separately.
 
-The application starts even when no Cloudflare token or refresh secret is configured. Cloudflare monitoring is shown as unavailable when no token is present. The normal automation endpoint still works without a secret but is protected by a database-backed 20-minute cooldown so repeated calls do not repeatedly hit external providers.
+## Free deployment configuration
 
-## Demo login
+Use the existing Render Free Docker service and a Neon PostgreSQL database. Do not store the H2 file on Render's ephemeral filesystem. No paid service is provisioned by this repository.
 
-| Email | Password |
+| Variable | Purpose |
 |---|---|
-| `demo@asenaki.bd` | `Demo123!` |
+| `SPRING_PROFILES_ACTIVE=prod` | PostgreSQL configuration and best-effort notice scheduling |
+| `DATABASE_URL` | PostgreSQL URI with credentials and TLS query parameters |
+| `APP_ADMIN_PASSWORD` | Initial administrator password |
+| `GROQ_API_KEY` | Primary Groq key |
+| `GROQ_API_KEY_FALLBACK` | Secondary Groq key |
+| `GROQ_MODEL` | Defaults to `openai/gpt-oss-20b` |
+| `GROQ_DAILY_CALL_BUDGET` | Defaults to 100 attempts per instance/day; resets on restart |
+| `CLOUDINARY_CLOUD_NAME` | Cloudinary product environment |
+| `CLOUDINARY_API_KEY` / `CLOUDINARY_API_SECRET` | Signed media operations |
+| `CLOUDFLARE_API_TOKEN` | Optional Radar monitoring |
+| `MONITORING_REFRESH_SECRET` | Secret for notice-collection automation and forced monitoring refresh |
+| `NOTICE_COLLECTION_ENABLED` | Default true in production; disable for testing |
 
-## Important pages
+Keep all secret values in Render or local untracked environment files. Missing AI credentials preserve browsing and reporting. Missing Cloudinary credentials allow text reports but image uploads return a useful error.
 
-| Page | URL | Access |
-|---|---|---|
-| Home, automatic status, and report list | `/` | Public |
-| Register | `/register` | Public |
-| Sign in | `/login` | Public |
-| Report details | `/reports/{id}` | Public |
-| Add report and image | `/reports/add` | Signed-in user |
-| Health check | `/actuator/health` | Public |
-| Monitoring refresh | `/internal/monitoring/refresh` | Public but rate-limited; optional secret can force refresh |
+## Automatic updates
 
-Spring Security automatically adds CSRF protection to normal changing form requests. CSRF is ignored only for the monitoring automation endpoint. Calls without a secret can refresh only when the latest saved Internet snapshot is at least 20 minutes old. If a secret header is supplied, it must match the configured `MONITORING_REFRESH_SECRET`; an incorrect supplied secret is rejected.
+The GitHub Actions workflow calls the saved-monitoring refresh endpoint around every 30 minutes. The notice collector also runs hourly while the server is awake and skips sources checked within 30 minutes. Render Free sleeps, so background scheduling is best effort.
 
-## Automatic monitoring behavior
+For externally scheduled notice collection, set the repository Actions secret `MONITORING_REFRESH_SECRET` to match Render. The workflow skips this step if the secret is absent. Never place this secret in workflow source. Notice collection is secret-only; normal monitoring refresh retains its existing public cooldown behavior.
 
-### Power Grid Bangladesh
+## Pages
 
-`PowerGridService` reads the newest usable row from the public Power Grid Bangladesh demand/supply/load-shedding table and stores only the structured values:
+`/reports`: search and filter. `/incidents`: grouped observations and official notice references. `/dashboard`: personal reports and followed-area updates. `/assistant`: evidence-based investigations. `/admin`: moderation. `/admin/sources`: source status and review.
 
-```text
-observed time
-demand MW
-supply MW
-load-shedding MW
-source
-```
+## Limits and honest interpretation
 
-Raw HTML is not stored. If the page becomes unavailable or its structure changes, the application keeps the last successful database snapshot instead of inventing values.
+- National measurements do not establish household availability. Silence is unknown. Old observations are stale, never automatically resolved.
+- Only HTML notices are supported in this release. Scanned PDFs/images need an OCR connector; there is no claim of nationwide or complete provider coverage.
+- Extracted notices remain review drafts. A reviewed source is not a verified currently active outage. Collection time is not publication or interruption time.
+- LLM output can be inaccurate. A tool-use gate and source trace improve auditability but do not prove factual correctness. Extraction validates JSON and checks a supplied quote against the source.
+- No SMS, delivery guarantees, always-on worker, outage prediction, or measured model-accuracy claims.
+- In-app updates currently cover community reports; notices appear in the evidence pages.
+- Rate limits are per instance. Multi-replica deployment needs a shared distributed budget and collection locks. Free deployment uses one instance.
+- Existing deployment schemas receive additive columns/tables plus an idempotent evidence-nullability compatibility update. Back up production before broader schema changes.
 
-### IODA
+## Evaluation and demonstration
 
-The application checks IODA's public v2 outage-alert endpoint for signals related to `country/BD` in a recent time window.
+`WebsiteJourneyTest` exercises public/private page rendering, permissions, CSRF, report lifecycle ownership, disabled-account revocation, validation and followed-area state. Existing tests cover source parsers, monitoring aggregation/persistence and refresh authentication. Agent tests verify graceful failure and rejection of an answer without evidence-tool use.
 
-- Successful response with no critical alert -> `NORMAL`
-- One or more critical alerts -> `POSSIBLE_DISRUPTION`
-- Unavailable/unreadable response -> `UNAVAILABLE`
+No labelled Bangla extraction benchmark has been completed. Before publishing accuracy claims, annotate a held-out notice set and compare conventional parsing, direct LLM extraction and the bounded investigation workflow. Record field accuracy, citation correctness, task success, latency and token consumption.
 
-### Cloudflare Radar
-
-Cloudflare Radar is optional because its outage API uses an API token. When `CLOUDFLARE_API_TOKEN` is configured, Ase Naki checks recent Bangladesh outage annotations.
-
-- No active Bangladesh outage annotation -> `NORMAL`
-- One or more active annotations -> `POSSIBLE_DISRUPTION`
-- Missing token/API failure -> `UNAVAILABLE`
-
-The Cloudflare token is never committed to the repository.
-
-### Combined Internet state
-
-The aggregation remains simple and explainable:
-
-```text
-Cloudflare normal + IODA normal
--> NORMAL
-
-One source detects disruption
--> POSSIBLE_DISRUPTION
-
-Both sources detect disruption
--> LIKELY_DISRUPTION
-
-Both sources unavailable
--> UNAVAILABLE
-```
-
-If one source is unavailable and the other explicitly reports normal, the page clearly states that only the available source was checked. Provider failure is never silently treated as a healthy signal.
-
-## Refresh monitoring data
-
-The normal refresh call needs no secret:
-
-```bash
-curl -X POST http://localhost:8080/internal/monitoring/refresh
-```
-
-It returns HTTP `204 No Content`. If a monitoring snapshot was saved within the previous 20 minutes, the call returns successfully without contacting the external providers again.
-
-For maintenance, you can optionally configure `MONITORING_REFRESH_SECRET` and supply it to force an immediate refresh even inside the cooldown window:
-
-```bash
-curl -X POST http://localhost:8080/internal/monitoring/refresh \
-  -H "X-Monitoring-Secret: your-secret"
-```
-
-## Run tests
-
-```bash
-./mvnw verify
-```
-
-Tests cover application startup, form validation, database behavior, monitoring aggregation, provider parsing, refresh persistence, the refresh cooldown, and optional refresh-secret behavior. Provider tests use local fixtures and do not require live Internet access.
-
-## Deploy with Render and Neon for $0/month
-
-The repository includes `Dockerfile`, `render.yaml`, and a scheduled GitHub Actions monitoring workflow.
-
-1. Create a Neon PostgreSQL project and copy its pooled connection string.
-2. Create/update the Render service from this repository.
-3. Set `DATABASE_URL` in Render.
-4. Set `CLOUDFLARE_API_TOKEN` in Render only if you want Cloudflare Radar monitoring. The rest of the application works without it.
-5. Wait for `/actuator/health` to return `UP`.
-6. Keep the **Refresh monitoring data** GitHub Actions workflow enabled.
-
-No GitHub Actions secret is required for scheduled monitoring. The workflow calls the deployed refresh endpoint approximately every 30 minutes. The database-backed cooldown protects the free external sources from repeated polling. The call also wakes a sleeping Render Free web service, refreshes data when due, saves snapshots to Neon, and then allows the service to sleep again when unused.
-
-The current workflow targets the project's production service at `https://ase-naki-x5ie.onrender.com`. If you deploy your own fork under a different Render URL, update that URL in `.github/workflows/monitoring-refresh.yml`.
-
-`DatabaseConfig` accepts Neon's normal `postgresql://user:password@host/database` connection string and converts it to the JDBC format used by Spring Boot.
-
-## Required and optional environment values
-
-| Variable | Required? | Purpose |
-|---|---|---|
-| `DATABASE_URL` | Yes in production | Neon PostgreSQL connection |
-| `MONITORING_REFRESH_SECRET` | No | Optional maintenance secret for forcing a refresh inside the cooldown |
-| `CLOUDFLARE_API_TOKEN` | No | Enables Cloudflare Radar outage checks |
-| `APP_ADMIN_PASSWORD` | Existing deployment setting | Seed/admin account password |
-
-No paid API or paid hosting service is required for the minimum project.
-
-## Responsible use
-
-This is a classroom community-information project, not an emergency service. Automatic sources may be delayed, incomplete, or temporarily unavailable. National grid statistics do not prove that electricity is available in a particular building or street. Internet signals also do not guarantee the status of every local ISP connection.
-
-Do not upload private documents, phone numbers, bills, or recognisable faces as evidence.
+Demo: create a report, open area observations, follow its area, show the update feed, investigate using the assistant, inspect the tool trace, and hide/restore a flagged report as administrator. Use separate test data for recordings.
