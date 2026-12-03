@@ -29,7 +29,7 @@
                     <a class="btn btn-brand btn-lg" th:href="@{/reports/add}">
                         <i class="bi bi-plus-circle"></i> Share a status
                     </a>
-                    <a class="btn btn-light btn-lg" href="/reports">
+                    <a class="btn btn-light btn-lg" href="#reports">
                         Browse reports <i class="bi bi-arrow-down"></i>
                     </a>
                 </div>
@@ -162,7 +162,7 @@
         </div>
     </section>
 
-    <section class="container panel"><h2>Understand what is happening nearby</h2><p>Explore local observations, compare evidence and follow updates in your area.</p><div class="action-row"><a class="btn btn-brand" href="/incidents">Area observations</a><a class="btn btn-soft" href="/assistant">Ask the assistant</a><a class="btn btn-soft" href="/reports">Search reports</a></div><p>Automatic readings below are saved snapshots. Check their timestamps; national signals do not establish local availability.</p></section><section id="reports" class="section">
+    <section id="reports" class="section">
         <div class="container">
             <div th:if="${param.logout}" class="alert alert-success">You signed out successfully.</div>
             <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
@@ -171,7 +171,7 @@
                 <div>
                     <span class="eyebrow eyebrow-dark">Reports from neighbours</span>
                     <h2>Community utility reports</h2>
-                    <p>Recent updates across Dhaka, with selected areas from other cities.</p>
+                    <p>Recent updates across Dhaka, with selected areas from other cities. <a th:href="@{/reports}">Search all reports</a></p>
                 </div>
                 <div class="mini-stats">
                     <span><strong th:text="${areaCount}">0</strong><small>supported areas</small></span>
@@ -202,7 +202,8 @@
                               th:text="${report.status.label}">Available</span>
                     </div>
 
-                    <p class="report-description" th:text="${report.description}"></p><small th:if="${report.reportedAt.isBefore(T(java.time.LocalDateTime).now().minusHours(1))}">Older observation — current conditions may differ.</small>
+                    <p class="report-description" th:text="${report.description}"></p>
+                    <small class="form-help" th:if="${report.reportedAt.isBefore(T(java.time.LocalDateTime).now().minusHours(1))}">Older observation — current conditions may differ.</small>
 
                     <div class="report-meta">
                         <span><i class="bi bi-person"></i> <span th:text="${report.reporter.name}"></span></span>
