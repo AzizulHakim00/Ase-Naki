@@ -15,7 +15,17 @@
         </a>
 
         <div class="nav-links">
-            <a th:href="@{/reports}">Reports</a><a th:href="@{/incidents}">Area status</a>
+            <a th:href="@{/}"><i class="bi bi-house-door"></i> Home</a>
+            <details class="nav-explore">
+                <summary>Explore <i class="bi bi-chevron-down" aria-hidden="true"></i></summary>
+                <div class="nav-explore-menu">
+                    <a th:href="@{/reports}"><i class="bi bi-search" aria-hidden="true"></i> Find reports</a>
+                    <a th:href="@{/incidents}"><i class="bi bi-geo-alt" aria-hidden="true"></i> Area observations</a>
+                    <a th:href="@{/dashboard}"><i class="bi bi-person-circle" aria-hidden="true"></i> My dashboard</a>
+                    <a th:href="@{/assistant}"><i class="bi bi-chat-dots" aria-hidden="true"></i> Utility assistant</a>
+                    <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin}"><i class="bi bi-shield-lock" aria-hidden="true"></i> Administration</a>
+                </div>
+            </details>
 
             <div sec:authorize="isAnonymous()" class="nav-actions">
                 <a th:href="@{/login}">Sign in</a>
@@ -23,7 +33,7 @@
             </div>
 
             <div sec:authorize="isAuthenticated()" class="nav-actions">
-                <a th:href="@{/dashboard}">Dashboard</a><a th:href="@{/assistant}">Assistant</a><a sec:authorize="hasRole('ADMIN')" th:href="@{/admin}">Admin</a><a class="btn btn-brand btn-sm" th:href="@{/reports/add}">
+                <a class="btn btn-brand btn-sm" th:href="@{/reports/add}">
                     <i class="bi bi-plus-circle"></i> Add report
                 </a>
                 <form th:action="@{/logout}" method="post">
