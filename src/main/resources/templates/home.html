@@ -36,8 +36,8 @@
                 <div class="trust-row">
                     <div class="trust-icon"><i class="bi bi-database-check"></i></div>
                     <div>
-                        <strong>MongoDB-powered demo</strong>
-                        <small>Simple CRUD operations with user and admin roles</small>
+                        <strong>Updates from your community</strong>
+                        <small>Share what is happening in your neighbourhood</small>
                     </div>
                 </div>
             </div>
@@ -62,13 +62,13 @@
 
             <div class="section-heading">
                 <div>
-                    <span class="eyebrow eyebrow-dark">What neighbours see now</span>
-                    <h2>Live utility reports</h2>
-                    <p>Recent community updates stored in MongoDB Atlas.</p>
+                    <span class="eyebrow eyebrow-dark">Reports from neighbours</span>
+                    <h2>Community utility reports</h2>
+                    <p>Explore reports shared by people across supported areas.</p>
                 </div>
                 <div class="mini-stats">
                     <span><strong th:text="${areaCount}">0</strong><small>supported areas</small></span>
-                    <span><strong th:text="${reports.size()}">0</strong><small>recent reports</small></span>
+                    <span><strong th:text="${reports.size()}">0</strong><small>community reports</small></span>
                     <span><strong th:text="${utilities.length}">5</strong><small>utility types</small></span>
                 </div>
             </div>
@@ -117,14 +117,14 @@
         <div class="container">
             <div class="section-heading">
                 <div>
-                    <span class="eyebrow">Simple CRUD demo</span>
+                    <span class="eyebrow">Stay informed</span>
                     <h2>How it works</h2>
                 </div>
             </div>
             <div class="steps-grid">
-                <div class="step-card"><span>01</span><h3>Create</h3><p>Sign in and create a utility status report.</p></div>
-                <div class="step-card"><span>02</span><h3>Read and update</h3><p>Open report details and edit reports you own.</p></div>
-                <div class="step-card"><span>03</span><h3>Delete and administer</h3><p>Delete your own report, while admins can manage all reports and users.</p></div>
+                <div class="step-card"><span>01</span><h3>Check your area</h3><p>Browse electricity, gas, water and internet reports from local communities.</p></div>
+                <div class="step-card"><span>02</span><h3>Share an update</h3><p>Sign in and tell neighbours what is happening in your area.</p></div>
+                <div class="step-card"><span>03</span><h3>Keep others informed</h3><p>Update your report when conditions change, or remove it when it is no longer useful.</p></div>
             </div>
         </div>
     </section>
