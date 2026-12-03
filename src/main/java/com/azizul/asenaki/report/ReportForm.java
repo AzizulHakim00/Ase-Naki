@@ -10,18 +10,23 @@ import org.springframework.web.multipart.MultipartFile;
 @Setter
 public class ReportForm {
 
-    @NotNull(message = "Please choose an area")
-    private Long areaId;
+  @NotNull(message = "Please choose an area")
+  private Long areaId;
 
-    @NotNull(message = "Please choose a utility")
-    private UtilityType utilityType;
+  @NotNull(message = "Please choose a utility")
+  private UtilityType utilityType;
 
-    @NotNull(message = "Please choose the current status")
-    private UtilityStatus status;
+  @NotNull(message = "Please choose the current status")
+  private UtilityStatus status;
 
-    @Size(min = 10, max = 500,
-            message = "Description must be 10 to 500 characters")
-    private String description = "";
+  @jakarta.validation.constraints.NotBlank(message = "Please describe the conditions")
+  @Size(min = 10, max = 500, message = "Description must be 10 to 500 characters")
+  private String description = "";
 
-    private MultipartFile evidence;
+  private MultipartFile evidence;
+  private boolean removeEvidence;
+  private Long version;
+
+  @Size(max = 100)
+  private String provider;
 }

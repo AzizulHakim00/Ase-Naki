@@ -4,9 +4,10 @@ import java.util.List;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface UtilityReportRepository
-        extends JpaRepository<UtilityReport, Long> {
+    extends JpaRepository<UtilityReport, Long>,
+        org.springframework.data.jpa.repository.JpaSpecificationExecutor<UtilityReport> {
 
-    List<UtilityReport> findAllByOrderByReportedAtDesc();
+  List<UtilityReport> findAllByOrderByReportedAtDesc();
 
-    boolean existsByDescription(String description);
+  boolean existsByDescription(String description);
 }

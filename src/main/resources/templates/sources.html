@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Ase Naki? | Utility reports</title>
+    <link rel="icon" type="image/webp" th:href="@{/images/app-icon.webp}">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+          rel="stylesheet"
+          integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB"
+          crossorigin="anonymous">
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+    <link rel="preload" as="image" type="image/webp"
+          th:href="@{/images/ase-naki-hero.webp}" fetchpriority="high">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head><body><header th:replace="~{fragments/layout :: navbar}"></header><main class="container workspace"><span class="eyebrow eyebrow-dark">Source operations</span><h1>Collection and review</h1><p>New notices remain review drafts. Extraction is AI-assisted and may be incomplete. Source outages retain previous evidence.</p><form th:action="@{/admin/notices/collect}" method="post"><button class="btn btn-brand">Check official notice sources</button></form><section class="panel"><p th:if="${health.empty}">No checks recorded since this instance started.</p><p th:each="entry:${health}" th:text="${entry.key+': '+entry.value}"></p></section><article class="panel" th:each="e:${evidence}"><span class="status-pill status-warning" th:text="${e.reviewed?'Source reviewed · check notice dates':'Notice awaiting review'}"></span><h3 th:text="${e.title}"></h3><p>Collection time is not the publication date or the interruption date.</p><a th:href="${e.url}" target="_blank" rel="noopener noreferrer">Read original notice ↗</a><small th:text="${'Evidence N'+e.id+' · Collected '+#temporals.format(e.fetchedAt,'dd MMM yyyy HH:mm')}"></small><details><summary>Source excerpt and extraction draft</summary><p th:text="${e.excerpt}"></p><pre th:text="${e.extraction}"></pre></details><form th:action="@{/admin/notices/{id}/review(id=${e.id})}" method="post"><button class="btn btn-soft">Mark source reviewed</button></form></article></main><footer th:replace="~{fragments/layout :: footer}"></footer></body></html>

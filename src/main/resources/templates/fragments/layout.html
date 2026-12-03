@@ -15,7 +15,7 @@
         </a>
 
         <div class="nav-links">
-            <a th:href="@{/}"><i class="bi bi-house-door"></i> Home</a>
+            <a th:href="@{/reports}">Reports</a><a th:href="@{/incidents}">Area status</a>
 
             <div sec:authorize="isAnonymous()" class="nav-actions">
                 <a th:href="@{/login}">Sign in</a>
@@ -23,7 +23,7 @@
             </div>
 
             <div sec:authorize="isAuthenticated()" class="nav-actions">
-                <a class="btn btn-brand btn-sm" th:href="@{/reports/add}">
+                <a th:href="@{/dashboard}">Dashboard</a><a th:href="@{/assistant}">Assistant</a><a sec:authorize="hasRole('ADMIN')" th:href="@{/admin}">Admin</a><a class="btn btn-brand btn-sm" th:href="@{/reports/add}">
                     <i class="bi bi-plus-circle"></i> Add report
                 </a>
                 <form th:action="@{/logout}" method="post">
@@ -43,12 +43,12 @@
                 <img th:src="@{/images/app-icon.webp}" alt="" width="44" height="44">
                 <span class="brand-copy"><strong>Ase Naki?</strong><small>Community utility updates</small></span>
             </a>
-            <p>Simple, local utility information for communities across Bangladesh.</p>
+            <p>Local utility information shared by communities across Bangladesh.</p>
         </div>
         <div>
             <h3>Explore</h3>
             <ul>
-                <li><a th:href="@{/}">Live reports</a></li>
+                <li><a th:href="@{/}">Community reports</a></li>
                 <li><a th:href="@{/reports/add}">Share a status</a></li>
             </ul>
         </div>
@@ -58,7 +58,7 @@
         </div>
     </div>
     <div class="container footer-bottom">
-        <span>Built with Spring Boot and Neon PostgreSQL.</span>
+        <span>Electricity, gas, water and internet updates.</span>
         <span>Ase Naki? &copy; 2026</span>
     </div>
 </footer>

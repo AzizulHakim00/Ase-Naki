@@ -1,90 +1,190 @@
 package com.azizul.asenaki.report;
 
-import com.azizul.asenaki.location.Area;
 import com.azizul.asenaki.location.AreaRepository;
-import com.azizul.asenaki.user.UserAccount;
 import com.azizul.asenaki.user.UserService;
-import java.io.IOException;
 import java.time.LocalDateTime;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.*;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.server.ResponseStatusException;
 
 @Service
 @RequiredArgsConstructor
 public class ReportService {
+  private final UtilityReportRepository reportRepository;
+  private final ReportEvidenceRepository evidenceRepository;
+  private final AreaRepository areaRepository;
+  private final UserService userService;
+  private final CloudinaryStorage storage;
+  private final MediaCleanup cleanup;
 
-    private static final long MAX_FILE_SIZE = 5 * 1024 * 1024;
-    private static final Set<String> ALLOWED_IMAGE_TYPES = Set.of(
-            "image/jpeg", "image/png", "image/webp");
+  @Transactional(readOnly = true)
+  public List<UtilityReport> getAllReports() {
+    return search(null, null, null, "", 0).getContent();
+  }
 
-    private final UtilityReportRepository reportRepository;
-    private final ReportEvidenceRepository evidenceRepository;
-    private final AreaRepository areaRepository;
-    private final UserService userService;
+  @Transactional(readOnly = true)
+  public Page<UtilityReport> search(
+      Long area, UtilityType utility, UtilityStatus status, String query, int page) {
+    String q = query == null ? "" : query.strip().toLowerCase(Locale.ROOT);
+    if (q.length() > 100) q = q.substring(0, 100);
+    final String text = q.replace("%", "\\%").replace("_", "\\_");
+    return reportRepository.findAll(
+        (root, cq, cb) -> {
+          var p = new ArrayList<jakarta.persistence.criteria.Predicate>();
+          p.add(cb.isFalse(root.get("hidden")));
+          if (area != null) p.add(cb.equal(root.get("area").get("id"), area));
+          if (utility != null) p.add(cb.equal(root.get("utilityType"), utility));
+          if (status != null) p.add(cb.equal(root.get("status"), status));
+          if (!text.isBlank())
+            p.add(cb.like(cb.lower(root.get("description")), "%" + text + "%", '\\'));
+          return cb.and(p.toArray(jakarta.persistence.criteria.Predicate[]::new));
+        },
+        PageRequest.of(
+            Math.max(0, Math.min(page, 10000)),
+            12,
+            Sort.by(Sort.Direction.DESC, "reportedAt", "id")));
+  }
 
-    @Transactional(readOnly = true)
-    public List<UtilityReport> getAllReports() {
-        return reportRepository.findAllByOrderByReportedAtDesc();
+  @Transactional(readOnly = true)
+  public UtilityReport getReport(Long id) {
+    return reportRepository
+        .findById(id)
+        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+  }
+
+  public boolean canManage(UtilityReport report, String email, boolean admin) {
+    return admin
+        || (email != null
+            && Objects.equals(
+                report.getReporter().getId(), userService.findByEmail(email).getId()));
+  }
+
+  @Transactional
+  public UtilityReport saveReport(ReportForm form, String email) {
+    return persist(null, form, email, false);
+  }
+
+  @Transactional
+  public UtilityReport update(Long id, ReportForm form, String email, boolean admin) {
+    return persist(id, form, email, admin);
+  }
+
+  private UtilityReport persist(Long id, ReportForm form, String email, boolean admin) {
+    var report = id == null ? new UtilityReport() : getReport(id);
+    if (id != null && !canManage(report, email, admin))
+      throw new AccessDeniedException("Report ownership required");
+    if (id != null && !Objects.equals(form.getVersion(), report.getVersion()))
+      throw new org.springframework.web.server.ResponseStatusException(
+          HttpStatus.CONFLICT, "This report changed. Reload before editing.");
+    String desc = form.getDescription() == null ? "" : form.getDescription().strip();
+    if (desc.length() < 10 || desc.length() > 500)
+      throw new IllegalArgumentException(
+          "Description must contain 10–500 characters after trimming.");
+    var area =
+        areaRepository
+            .findById(form.getAreaId())
+            .orElseThrow(() -> new IllegalArgumentException("Please choose a valid area."));
+    if (form.getUtilityType() == null || form.getStatus() == null)
+      throw new IllegalArgumentException("Choose a utility and status.");
+    if (form.getStatus() == UtilityStatus.LOW_PRESSURE
+        && form.getUtilityType() != UtilityType.GAS
+        && form.getUtilityType() != UtilityType.WATER)
+      throw new IllegalArgumentException("Low pressure applies to gas and water.");
+    MultipartFile image = form.getEvidence();
+    ReportEvidence fresh = null;
+    if (image != null && !image.isEmpty()) {
+      validateImage(image);
+      fresh = storage.upload(image);
+      final var uploaded = fresh;
+      afterCompletion(() -> {}, () -> cleanup.remove(uploaded.getPublicId()));
     }
-
-    @Transactional(readOnly = true)
-    public UtilityReport getReport(Long id) {
-        return reportRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Report not found"));
+    if (fresh != null || form.isRemoveEvidence()) {
+      for (var old : report.getEvidenceFiles()) {
+        String publicId = old.getPublicId();
+        afterCompletion(() -> cleanup.remove(publicId), () -> {});
+      }
+      report.getEvidenceFiles().clear();
     }
-
-    @Transactional
-    public UtilityReport saveReport(ReportForm form, String email) {
-        UserAccount user = userService.findByEmail(email);
-        Area area = areaRepository.findById(form.getAreaId())
-                .orElseThrow(() -> new IllegalArgumentException("Area not found"));
-
-        UtilityReport report = new UtilityReport();
-        report.setArea(area);
-        report.setReporter(user);
-        report.setUtilityType(form.getUtilityType());
-        report.setStatus(form.getStatus());
-        report.setDescription(form.getDescription().trim());
-        report.setReportedAt(LocalDateTime.now());
-
-        MultipartFile image = form.getEvidence();
-        if (image != null && !image.isEmpty()) {
-            validateImage(image);
-            report.addEvidence(createEvidence(image));
-        }
-
-        return reportRepository.save(report);
+    if (fresh != null) report.addEvidence(fresh);
+    report.setArea(area);
+    report.setUtilityType(form.getUtilityType());
+    report.setStatus(form.getStatus());
+    report.setDescription(desc);
+    report.setProvider(form.getProvider() == null ? null : form.getProvider().strip());
+    report.setUpdatedAt(LocalDateTime.now());
+    if (id == null) {
+      report.setReporter(userService.findByEmail(email));
+      report.setReportedAt(LocalDateTime.now());
     }
+    return reportRepository.saveAndFlush(report);
+  }
 
-    @Transactional(readOnly = true)
-    public ReportEvidence getEvidence(Long id) {
-        return evidenceRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Image not found"));
+  @Transactional
+  public void delete(Long id, String email, boolean admin) {
+    var report = getReport(id);
+    if (!canManage(report, email, admin))
+      throw new AccessDeniedException("Report ownership required");
+    for (var e : report.getEvidenceFiles()) {
+      String asset = e.getPublicId();
+      afterCompletion(() -> cleanup.remove(asset), () -> {});
     }
+    reportRepository.delete(report);
+  }
 
-    private void validateImage(MultipartFile image) {
-        if (image.getSize() > MAX_FILE_SIZE) {
-            throw new IllegalArgumentException("Image must be 5 MB or smaller");
-        }
-        if (!ALLOWED_IMAGE_TYPES.contains(image.getContentType())) {
-            throw new IllegalArgumentException(
-                    "Upload a JPG, PNG, or WebP image");
-        }
-    }
+  @Transactional(readOnly = true)
+  public ReportEvidence getEvidence(Long id) {
+    var e =
+        evidenceRepository
+            .findById(id)
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+    if (e.getReport().isHidden()) throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+    return e;
+  }
 
-    private ReportEvidence createEvidence(MultipartFile image) {
-        try {
-            ReportEvidence evidence = new ReportEvidence();
-            evidence.setFileName(image.getOriginalFilename());
-            evidence.setContentType(image.getContentType());
-            evidence.setFileData(image.getBytes());
-            return evidence;
-        } catch (IOException exception) {
-            throw new IllegalArgumentException("The image could not be read");
-        }
+  private void validateImage(MultipartFile image) {
+    if (image.getSize() > 5 * 1024 * 1024)
+      throw new IllegalArgumentException("Image must be 5 MB or smaller.");
+    try {
+      byte[] b = image.getBytes();
+      String type = image.getContentType();
+      boolean valid =
+          switch (type == null ? "" : type) {
+            case "image/jpeg" ->
+                b.length > 3 && (b[0] & 255) == 255 && (b[1] & 255) == 216 && (b[2] & 255) == 255;
+            case "image/png" ->
+                b.length > 8
+                    && Arrays.equals(
+                        Arrays.copyOf(b, 8), new byte[] {(byte) 137, 80, 78, 71, 13, 10, 26, 10});
+            case "image/webp" ->
+                b.length > 12
+                    && new String(b, 0, 4, java.nio.charset.StandardCharsets.US_ASCII)
+                        .equals("RIFF")
+                    && new String(b, 8, 4, java.nio.charset.StandardCharsets.US_ASCII)
+                        .equals("WEBP");
+            default -> false;
+          };
+      if (!valid)
+        throw new IllegalArgumentException("Please upload a valid JPG, PNG or WebP image.");
+    } catch (java.io.IOException ex) {
+      throw new IllegalArgumentException("Image could not be read.");
     }
+  }
+
+  private void afterCompletion(Runnable committed, Runnable rolledBack) {
+    TransactionSynchronizationManager.registerSynchronization(
+        new TransactionSynchronization() {
+          public void afterCompletion(int status) {
+            if (status == STATUS_COMMITTED) committed.run();
+            else rolledBack.run();
+          }
+        });
+  }
 }

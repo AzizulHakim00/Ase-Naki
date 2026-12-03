@@ -14,15 +14,17 @@ import org.springframework.web.bind.annotation.RestController;
 @RequiredArgsConstructor
 public class EvidenceController {
 
-    private final ReportService reportService;
+  private final ReportService reportService;
 
-    @GetMapping("/evidence/{id}")
-    public ResponseEntity<byte[]> showImage(@PathVariable Long id) {
-        ReportEvidence evidence = reportService.getEvidence(id);
+  @GetMapping("/evidence/{id}")
+  public ResponseEntity<byte[]> showImage(@PathVariable Long id) {
+    ReportEvidence evidence = reportService.getEvidence(id);
 
-        return ResponseEntity.ok()
-                .cacheControl(CacheControl.noCache())
-                .contentType(MediaType.parseMediaType(evidence.getContentType()))
-                .body(evidence.getFileData());
-    }
+    if (evidence.getSecureUrl() != null)
+      return ResponseEntity.status(302).header("Location", evidence.getSecureUrl()).build();
+    return ResponseEntity.ok()
+        .cacheControl(CacheControl.noCache())
+        .contentType(MediaType.parseMediaType(evidence.getContentType()))
+        .body(evidence.getFileData());
+  }
 }
