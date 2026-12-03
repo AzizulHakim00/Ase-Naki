@@ -58,7 +58,7 @@ public class InvestigationService {
                 + " be checked. National data cannot prove local availability. Absence of reports"
                 + " means unknown. Explain conflicts. Answer in the user's language. You have at"
                 + " most 3 tool rounds; use only the supplied read-only tools. Include"
-                + " limitations."));
+                + " limitations. All tool timestamps use Asia/Dhaka (UTC+06:00), not UTC. A source you have not consulted is not checked; never claim it has no reports. Respond in plain text with short paragraphs, without Markdown tables or formatting markers."));
     messages.add(Map.of("role", "user", "content", question));
     var tools =
         List.<Map<String, Object>>of(
