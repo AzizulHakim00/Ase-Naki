@@ -35,7 +35,8 @@ class DemoAccessTest {
   }
   @Test void demoAdminCanPreviewButCannotChangeData() throws Exception {
     mvc.perform(get("/admin").with(user("showcase.admin@asenaki.bd").roles("ADMIN")))
-        .andExpect(status().isOk());
+        .andExpect(status().isOk())
+        .andExpect(content().string(org.hamcrest.Matchers.not(containsString(">admin@asenaki.bd<"))));
     for (String path : new String[] {"/admin/users/1/toggle", "/admin/reports/1/visibility",
         "/admin/notices/collect", "/reports/add", "/assistant"}) {
       mvc.perform(post(path).with(user("showcase.admin@asenaki.bd").roles("ADMIN")).with(csrf()))
