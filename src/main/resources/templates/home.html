@@ -78,8 +78,8 @@
                         </div>
                         <span th:if="${powerStatus.isPresent()}"
                               class="status-pill"
-                              th:classappend="${powerStatus.get().loadSheddingMw > 0 ? 'status-warning' : 'status-available'}"
-                              th:text="${powerStatus.get().loadSheddingMw > 0 ? 'Load shedding' : 'Grid balanced'}">Grid balanced</span>
+                              th:classappend="${powerStatus.get().observedAt.isBefore(T(java.time.LocalDateTime).now().minusHours(2)) or powerStatus.get().loadSheddingMw > 0 ? 'status-warning' : 'status-available'}"
+                              th:text="${powerStatus.get().observedAt.isBefore(T(java.time.LocalDateTime).now().minusHours(2)) ? 'Outdated reading' : (powerStatus.get().loadSheddingMw > 0 ? 'Load shedding' : 'Grid balanced')}">Grid balanced</span>
                         <span th:unless="${powerStatus.isPresent()}"
                               class="status-pill status-warning">No data</span>
                     </div>
@@ -126,8 +126,8 @@
                         </div>
                         <span th:if="${internetStatus.isPresent()}"
                               class="status-pill"
-                              th:classappend="${internetStatus.get().overallState.cssClass}"
-                              th:text="${internetStatus.get().overallState.label}">Normal</span>
+                              th:classappend="${internetStatus.get().checkedAt.isBefore(T(java.time.LocalDateTime).now().minusHours(1)) ? 'status-warning' : internetStatus.get().overallState.cssClass}"
+                              th:text="${internetStatus.get().checkedAt.isBefore(T(java.time.LocalDateTime).now().minusHours(1)) ? 'Outdated reading' : internetStatus.get().overallState.label}">Normal</span>
                         <span th:unless="${internetStatus.isPresent()}"
                               class="status-pill status-warning">No data</span>
                     </div>
@@ -202,7 +202,7 @@
                               th:text="${report.status.label}">Available</span>
                     </div>
 
-                    <p class="report-description" th:text="${report.description}"></p>
+                    <p class="report-description" th:text="${report.description}"></p><small th:if="${report.reportedAt.isBefore(T(java.time.LocalDateTime).now().minusHours(1))}">Older observation — current conditions may differ.</small>
 
                     <div class="report-meta">
                         <span><i class="bi bi-person"></i> <span th:text="${report.reporter.name}"></span></span>
