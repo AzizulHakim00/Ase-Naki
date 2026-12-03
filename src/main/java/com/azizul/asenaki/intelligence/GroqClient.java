@@ -10,6 +10,7 @@ import tools.jackson.databind.json.JsonMapper;
 
 @Service
 public class GroqClient {
+  private static final org.slf4j.Logger log=org.slf4j.LoggerFactory.getLogger(GroqClient.class);
   private final List<String> keys;
   private final String model;
   private final RestClient client;
@@ -24,7 +25,7 @@ public class GroqClient {
     this.model = model;
     var f = new SimpleClientHttpRequestFactory();
     f.setConnectTimeout(5000);
-    f.setReadTimeout(20000);
+    f.setReadTimeout(45000);
     this.client = RestClient.builder().requestFactory(f).build();
   }
 
@@ -65,12 +66,17 @@ public class GroqClient {
                 .post()
                 .uri("https://api.groq.com/openai/v1/chat/completions")
                 .header("Authorization", "Bearer " + key)
+                .header("User-Agent", "AseNaki/1.0")
+                .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
+                .accept(org.springframework.http.MediaType.APPLICATION_JSON)
                 .body(request)
                 .retrieve()
                 .body(String.class);
         return mapper.readTree(response).path("choices").get(0).path("message");
       } catch (Exception ex) {
-        /* Credentials and upstream responses must never enter logs. */
+        // Log only the status and exception class, never credentials or provider bodies.
+        String status=ex instanceof org.springframework.web.client.RestClientResponseException response ? Integer.toString(response.getStatusCode().value()) : "transport";
+        log.warn("AI attempt failed: status={}, type={}",status,ex.getClass().getSimpleName());
       }
     throw new IllegalStateException("AI capacity is temporarily unavailable.");
   }
