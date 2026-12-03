@@ -59,7 +59,8 @@ public class ReportController {
   @GetMapping("/{id}")
   public String details(@PathVariable Long id, Model model, Authentication auth) {
     var report = reportService.getReport(id);
-    if (report.isHidden() && (auth == null || !admin(auth)))
+    if (report.isHidden() && (auth == null || !admin(auth)
+        || !reportService.canManage(report, auth.getName(), true)))
       throw new org.springframework.web.server.ResponseStatusException(
           org.springframework.http.HttpStatus.NOT_FOUND);
     model.addAttribute(
@@ -115,7 +116,6 @@ public class ReportController {
 
   static boolean admin(Authentication auth) {
     return auth != null
-        && !com.azizul.asenaki.config.DemoAccountsSeeder.ADMIN_EMAIL.equalsIgnoreCase(auth.getName())
         && auth.getAuthorities().stream().anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
   }
 

@@ -83,6 +83,6 @@ Demo: create a report, open area observations, follow its area, show the update 
 The sign-in page has Demo user and Demo admin buttons beneath Sign in. They submit the normal CSRF-protected password form; no authentication bypass is used.
 
 - Demo user: `showcase.user@asenaki.bd` / `DemoUser123!` — shared user account for trying reporting and followed areas. Do not enter personal information.
-- Demo admin: `showcase.admin@asenaki.bd` / `DemoAdmin123!` — administrator page preview, limited to demonstration accounts and visible demo-user reports. All changing requests are blocked except sign-out, including moderation, account management, collection and AI requests.
+- Demo admin: `showcase.admin@asenaki.bd` / `DemoAdmin123!` — working administrator access: manage demonstration accounts, edit/delete demo reports, hide/restore reports, review demo concerns, collect/review public notices and run AI investigations. Real users and their reports are protected from public demo administration. Signs in directly to Administration.
 
 These are separate from the real administrator and the legacy classroom demo account. Reserved demo identities are seeded independently of `APP_DEMO_ENABLED`. Public registration cannot claim their email addresses.

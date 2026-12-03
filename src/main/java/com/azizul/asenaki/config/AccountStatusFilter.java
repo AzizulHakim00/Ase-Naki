@@ -33,13 +33,6 @@ public class AccountStatusFilter extends OncePerRequestFilter {
         return;
       }
     }
-    if (auth != null
-        && DemoAccountsSeeder.ADMIN_EMAIL.equalsIgnoreCase(auth.getName())
-        && !java.util.Set.of("GET", "HEAD", "OPTIONS").contains(req.getMethod())
-        && !req.getServletPath().equals("/logout")) {
-      res.sendError(403, "Demo administrator access is a read-only preview.");
-      return;
-    }
     chain.doFilter(req, res);
   }
 }
