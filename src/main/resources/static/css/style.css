@@ -1422,8 +1422,8 @@ textarea.form-control {
     .workspace .panel,
     .workspace .filter-panel { padding: 25px; border-radius: 19px; }
     .workspace .feed-item { align-items: flex-start; flex-wrap: wrap; }
-    .nav-explore { font-size: 0.84rem; }
-    .nav-explore-menu { right: -55px; }
+    .nav-explore { font-size: 0.84rem; position: static; }
+    .nav-explore-menu { top: calc(100% + 4px); left: 12px; right: 12px; width: auto; }
     .site-header .nav-wrap { flex-wrap: wrap; padding-top: 10px; padding-bottom: 10px; }
 }
 @media (max-width: 479.98px) {
