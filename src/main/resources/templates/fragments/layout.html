@@ -44,6 +44,10 @@
             </div>
         </div>
     </nav>
+    <div class="container pb-2" sec:authorize="isAuthenticated()"
+         th:if="${#authentication.name == 'showcase.admin@asenaki.bd'}">
+        <small>Demo administrator preview — changes are disabled. Use Explore → Administration to view management pages.</small>
+    </div>
 </header>
 
 <footer th:fragment="footer" class="site-footer">

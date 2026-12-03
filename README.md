@@ -76,3 +76,13 @@ For externally scheduled notice collection, set the repository Actions secret `M
 No labelled Bangla extraction benchmark has been completed. Before publishing accuracy claims, annotate a held-out notice set and compare conventional parsing, direct LLM extraction and the bounded investigation workflow. Record field accuracy, citation correctness, task success, latency and token consumption.
 
 Demo: create a report, open area observations, follow its area, show the update feed, investigate using the assistant, inspect the tool trace, and hide/restore a flagged report as administrator. Use separate test data for recordings.
+
+
+## Public demonstration access
+
+The sign-in page has Demo user and Demo admin buttons beneath Sign in. They submit the normal CSRF-protected password form; no authentication bypass is used.
+
+- Demo user: `showcase.user@asenaki.bd` / `DemoUser123!` — shared user account for trying reporting and followed areas. Do not enter personal information.
+- Demo admin: `showcase.admin@asenaki.bd` / `DemoAdmin123!` — administrator page preview. All changing requests are blocked except sign-out, including moderation, account management, collection and AI requests.
+
+These are separate from the real administrator and the legacy classroom demo account. Reserved demo identities are seeded independently of `APP_DEMO_ENABLED`. Public registration cannot claim their email addresses.

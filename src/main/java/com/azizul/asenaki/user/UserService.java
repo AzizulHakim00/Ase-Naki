@@ -12,7 +12,12 @@ public class UserService {
     private final PasswordEncoder passwordEncoder;
 
     public void register(RegistrationForm form) {
-        if (userRepository.existsByEmailIgnoreCase(form.getEmail())) {
+        String normalizedEmail = form.getEmail().strip().toLowerCase(java.util.Locale.ROOT);
+    if (normalizedEmail.equals(com.azizul.asenaki.config.DemoAccountsSeeder.USER_EMAIL)
+        || normalizedEmail.equals(com.azizul.asenaki.config.DemoAccountsSeeder.ADMIN_EMAIL)) {
+      throw new IllegalArgumentException("This address is reserved for demonstration access.");
+    }
+    if (userRepository.existsByEmailIgnoreCase(normalizedEmail)) {
             throw new IllegalArgumentException("This email is already registered");
         }
 
