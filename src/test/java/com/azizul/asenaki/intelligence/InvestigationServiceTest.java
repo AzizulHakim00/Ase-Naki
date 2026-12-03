@@ -18,6 +18,8 @@ class InvestigationServiceTest {
     var user = new UserAccount();
     user.setId(7L);
     when(users.findByEmail("me")).thenReturn(user);
+    when(repository.findTop10ByUserIdOrderByCreatedAtDesc(anyLong()))
+        .thenReturn(java.util.List.of());
     when(repository.save(any())).thenAnswer(i -> i.getArgument(0));
     when(ai.call(anyList(), any())).thenThrow(new IllegalStateException());
     var service =
@@ -43,6 +45,7 @@ class InvestigationServiceTest {
     var u = new UserAccount();
     u.setId(1L);
     when(users.findByEmail("me")).thenReturn(u);
+    when(repo.findTop10ByUserIdOrderByCreatedAtDesc(anyLong())).thenReturn(java.util.List.of());
     when(repo.save(any())).thenAnswer(i -> i.getArgument(0));
     when(ai.call(anyList(), any()))
         .thenReturn(

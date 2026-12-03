@@ -246,6 +246,19 @@ public class DataSeeder implements CommandLineRunner {
   }
 
   private void seedUsers() {
+    if (!demoEnabled)
+      userRepository
+          .findByEmailIgnoreCase("demo@asenaki.bd")
+          .ifPresent(
+              user -> {
+                user.setEnabled(false);
+                userRepository.save(user);
+                for (var report : reportRepository.findAll())
+                  if (report.getReporter().getId().equals(user.getId())) {
+                    report.setHidden(true);
+                    reportRepository.save(report);
+                  }
+              });
     if (demoEnabled)
       createUserIfMissing(
           "Demo Student", "demo@asenaki.bd", "01700000002", "Dhaka", "Demo123!", UserRole.USER);
