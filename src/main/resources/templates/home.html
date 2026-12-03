@@ -22,7 +22,7 @@
     <section class="hero">
         <div class="container hero-content">
             <div class="hero-copy">
-                <span class="eyebrow"><span class="live-dot"></span> Live community updates</span>
+                <span class="eyebrow"><span class="live-dot"></span> Community utility updates</span>
                 <h1>Is it available <em>in your area?</em></h1>
                 <p>Check electricity, gas, water and internet conditions&mdash;or help a neighbour with one quick report.</p>
                 <div class="hero-actions">
@@ -37,7 +37,7 @@
                     <div class="trust-icon"><i class="bi bi-people-fill"></i></div>
                     <div>
                         <strong>Neighbour-powered information</strong>
-                        <small>Simple reports from people in the community</small>
+                        <small>Local observations shared by neighbours</small>
                     </div>
                 </div>
             </div>
@@ -169,13 +169,13 @@
 
             <div class="section-heading">
                 <div>
-                    <span class="eyebrow eyebrow-dark">What neighbours see now</span>
-                    <h2>Live utility reports</h2>
+                    <span class="eyebrow eyebrow-dark">Reports from neighbours</span>
+                    <h2>Community utility reports</h2>
                     <p>Recent updates across Dhaka, with selected areas from other cities.</p>
                 </div>
                 <div class="mini-stats">
                     <span><strong th:text="${areaCount}">0</strong><small>supported areas</small></span>
-                    <span><strong th:text="${reports.size()}">0</strong><small>recent reports</small></span>
+                    <span><strong th:text="${reports.size()}">0</strong><small>community reports</small></span>
                     <span><strong th:text="${utilities.length}">5</strong><small>utility types</small></span>
                 </div>
             </div>
@@ -230,7 +230,7 @@
             </div>
             <div class="steps-grid">
                 <div class="step-card"><span>01</span><h3>Check your area</h3><p>Read recent utility reports from nearby communities.</p></div>
-                <div class="step-card"><span>02</span><h3>Sign in safely</h3><p>Your account is protected with Spring Security.</p></div>
+                <div class="step-card"><span>02</span><h3>Sign in safely</h3><p>Sign in to share an update with your community.</p></div>
                 <div class="step-card"><span>03</span><h3>Help a neighbour</h3><p>Share a short report and an optional evidence image.</p></div>
             </div>
         </div>
