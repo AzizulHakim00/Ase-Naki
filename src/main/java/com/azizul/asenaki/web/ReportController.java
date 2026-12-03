@@ -115,6 +115,7 @@ public class ReportController {
 
   static boolean admin(Authentication auth) {
     return auth != null
+        && !com.azizul.asenaki.config.DemoAccountsSeeder.ADMIN_EMAIL.equalsIgnoreCase(auth.getName())
         && auth.getAuthorities().stream().anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
   }
 

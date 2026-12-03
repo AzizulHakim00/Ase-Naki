@@ -39,7 +39,7 @@
                 Registration completed. You can sign in now.
             </div>
 
-            <form class="form-stack" th:action="@{/login}" method="post">
+            <form id="sign-in-form" class="form-stack" th:action="@{/login}" method="post">
                 <div>
                     <label class="form-label" for="email">Email address</label>
                     <input class="form-control" id="email" name="email"
@@ -62,8 +62,18 @@
             </form>
 
             <div class="demo-box">
-                <strong><i class="bi bi-people"></i> Your neighbourhood, connected</strong>
-                <span>Share local updates and follow the areas that matter to you.</span>
+                <strong><i class="bi bi-people" aria-hidden="true"></i> Try Ase Naki</strong>
+                <div class="d-flex flex-wrap gap-2 mt-2">
+                    <button class="btn btn-soft flex-fill demo-sign-in" type="button"
+                            data-email="showcase.user@asenaki.bd" data-password="DemoUser123!">
+                        <i class="bi bi-person" aria-hidden="true"></i> Demo user
+                    </button>
+                    <button class="btn btn-soft flex-fill demo-sign-in" type="button"
+                            data-email="showcase.admin@asenaki.bd" data-password="DemoAdmin123!">
+                        <i class="bi bi-shield-lock" aria-hidden="true"></i> Demo admin
+                    </button>
+                </div>
+                <small class="d-block mt-2">Demo user access is shared. The demo administrator can preview management pages; changes are disabled.</small>
             </div>
 
             <p class="form-footer">
@@ -72,5 +82,15 @@
         </div>
     </section>
 </main>
+<script>
+    document.querySelectorAll('.demo-sign-in').forEach(function (button) {
+        button.addEventListener('click', function () {
+            document.getElementById('email').value = button.dataset.email;
+            document.getElementById('password').value = button.dataset.password;
+            document.getElementById('remember-me').checked = false;
+            document.getElementById('sign-in-form').requestSubmit();
+        });
+    });
+</script>
 </body>
 </html>

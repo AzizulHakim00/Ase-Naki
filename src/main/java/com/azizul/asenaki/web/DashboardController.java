@@ -78,7 +78,19 @@ public class DashboardController {
   }
 
   @GetMapping("/admin")
-  public String admin(Model model) {
+  public String admin(Model model, Authentication auth) {
+    if (com.azizul.asenaki.config.DemoAccountsSeeder.ADMIN_EMAIL.equalsIgnoreCase(auth.getName())) {
+      model.addAttribute("flags", java.util.List.of());
+      model.addAttribute("users", java.util.stream.Stream.of(
+          com.azizul.asenaki.config.DemoAccountsSeeder.USER_EMAIL,
+          com.azizul.asenaki.config.DemoAccountsSeeder.ADMIN_EMAIL)
+          .map(userRepo::findByEmailIgnoreCase).flatMap(java.util.Optional::stream).toList());
+      model.addAttribute("reports", reports.findAll((r,q,cb) -> cb.and(
+          cb.isFalse(r.get("hidden")), cb.equal(r.get("reporter").get("email"),
+          com.azizul.asenaki.config.DemoAccountsSeeder.USER_EMAIL)),
+          org.springframework.data.domain.PageRequest.of(0,100)).getContent());
+      return "admin";
+    }
     model.addAttribute(
         "flags",
         flags.findAll(org.springframework.data.domain.PageRequest.of(0, 100)).getContent());
