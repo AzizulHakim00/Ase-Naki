@@ -82,6 +82,7 @@ class DemoAccessTest {
     mvc.perform(post("/reports/" + r.getId() + "/edit")
         .with(user(DemoAccountsSeeder.ADMIN_EMAIL).roles("ADMIN")).with(csrf())
         .param("areaId", r.getArea().getId().toString()).param("utilityType", "ELECTRICITY")
+        .param("version", r.getVersion().toString())
         .param("status", "AVAILABLE").param("description", "Demonstration electricity supply has been restored."))
         .andExpect(status().is3xxRedirection());
     assertThat(reportRepo.findById(r.getId()).orElseThrow().getStatus()).isEqualTo(UtilityStatus.AVAILABLE);
