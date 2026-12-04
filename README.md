@@ -86,3 +86,7 @@ The sign-in page has Demo user and Demo admin buttons beneath Sign in. They subm
 - Demo admin: `showcase.admin@asenaki.bd` / `DemoAdmin123!` — working administrator access: manage demonstration accounts, edit/delete demo reports, hide/restore reports, review demo concerns, collect/review public notices and run AI investigations. Real users and their reports are protected from public demo administration. Signs in directly to Administration.
 
 These are separate from the real administrator and the legacy classroom demo account. Reserved demo identities are seeded independently of `APP_DEMO_ENABLED`. Public registration cannot claim their email addresses.
+
+### Homepage demonstration scenarios
+
+The homepage includes 18 database-backed demonstration scenarios across five utilities, clearly separated from real service observations. Demo account submissions are marked automatically. Demonstration reports are excluded from public report search, live service summaries, real-user notifications, incident grouping and the AI agent's report evidence. Their detail pages carry a demonstration notice. Demo users and administrators can edit and moderate them normally. Startup seeds missing scenarios by a stable key without duplicating records or undoing moderation.

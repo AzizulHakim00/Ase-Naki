@@ -22,6 +22,7 @@
     <a class="back-link" th:href="@{/}"><i class="bi bi-arrow-left"></i> Back to reports</a>
 
     <article class="details-card">
+        <p class="alert alert-info" th:if="${report.demonstration}"><strong>Demonstration scenario.</strong> This is sample data for exploring the project, not a verified service condition.</p>
         <div class="details-heading">
             <div class="utility-icon utility-icon-large">
                 <i th:class="${'bi ' + report.utilityType.iconClass}"></i>

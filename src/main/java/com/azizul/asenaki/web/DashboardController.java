@@ -48,6 +48,7 @@ public class DashboardController {
                 (root, q, cb) ->
                     cb.and(
                         cb.isFalse(root.get("hidden")),
+                        cb.equal(root.get("demonstration"), com.azizul.asenaki.config.DemoAccountsSeeder.isDemo(auth.getName())),
                         root.get("area")
                             .get("id")
                             .in(

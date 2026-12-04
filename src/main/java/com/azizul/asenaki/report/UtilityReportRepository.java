@@ -9,5 +9,7 @@ public interface UtilityReportRepository
 
   List<UtilityReport> findAllByOrderByReportedAtDesc();
 
+  boolean existsByDemoSeedKey(String demoSeedKey);
+
   boolean existsByDescription(String description);
 }

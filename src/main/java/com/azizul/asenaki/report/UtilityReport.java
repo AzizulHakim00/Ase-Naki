@@ -52,6 +52,12 @@ public class UtilityReport {
   @Column(nullable = false, columnDefinition = "boolean default false")
   private boolean hidden = false;
 
+  @Column(nullable = false, columnDefinition = "boolean default false")
+  private boolean demonstration = false;
+
+  @Column(unique = true, length = 60)
+  private String demoSeedKey;
+
   @jakarta.persistence.Version
   @Column(columnDefinition = "bigint default 0")
   private Long version;

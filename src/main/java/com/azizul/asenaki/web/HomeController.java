@@ -13,12 +13,15 @@ import org.springframework.web.bind.annotation.GetMapping;
 @RequiredArgsConstructor
 public class HomeController {
 
+    private final com.azizul.asenaki.report.HomeShowcaseService showcase;
     private final ReportService reportService;
     private final AreaRepository areaRepository;
     private final MonitoringQueryService monitoringQueryService;
 
     @GetMapping("/")
     public String home(Model model) {
+        model.addAttribute("utilitySummaries", showcase.utilitySummaries());
+        model.addAttribute("demoReports", showcase.demoReports());
         model.addAttribute("reports", reportService.getAllReports());
         model.addAttribute("utilities", UtilityType.values());
         model.addAttribute("areaCount", areaRepository.count());

@@ -40,6 +40,7 @@ public class ReportService {
         (root, cq, cb) -> {
           var p = new ArrayList<jakarta.persistence.criteria.Predicate>();
           p.add(cb.isFalse(root.get("hidden")));
+          p.add(cb.isFalse(root.get("demonstration")));
           if (area != null) p.add(cb.equal(root.get("area").get("id"), area));
           if (utility != null) p.add(cb.equal(root.get("utilityType"), utility));
           if (status != null) p.add(cb.equal(root.get("status"), status));
@@ -124,6 +125,7 @@ public class ReportService {
     report.setUpdatedAt(LocalDateTime.now());
     if (id == null) {
       report.setReporter(userService.findByEmail(email));
+      report.setDemonstration(com.azizul.asenaki.config.DemoAccountsSeeder.isDemo(email));
       report.setReportedAt(LocalDateTime.now());
     }
     return reportRepository.saveAndFlush(report);

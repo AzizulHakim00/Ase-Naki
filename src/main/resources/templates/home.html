@@ -14,6 +14,7 @@
     <link rel="preload" as="image" type="image/webp"
           th:href="@{/images/ase-naki-hero.webp}" fetchpriority="high">
     <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/home.css}">
 </head>
 <body>
 <header th:replace="~{fragments/layout :: navbar}"></header>
@@ -55,108 +56,26 @@
         </div>
     </section>
 
-    <section class="section" aria-labelledby="automatic-status-title">
+    <section class="section service-section" aria-labelledby="automatic-status-title">
         <div class="container">
-            <div class="section-heading">
-                <div>
-                    <span class="eyebrow eyebrow-dark">Automatic monitoring</span>
-                    <h2 id="automatic-status-title">Bangladesh service status</h2>
-                    <p>Independent public signals supplement the community reports below.</p>
-                </div>
-            </div>
-
-            <div class="report-grid">
-                <article class="report-card">
-                    <div class="report-top">
-                        <div class="utility-icon">
-                            <i class="bi bi-lightning-charge-fill"></i>
-                        </div>
-                        <div>
-                            <p class="utility-name">Electricity</p>
-                            <h3>National Grid</h3>
-                            <small>Power Grid Bangladesh PLC</small>
-                        </div>
-                        <span th:if="${powerStatus.isPresent()}"
-                              class="status-pill"
-                              th:classappend="${powerStatus.get().observedAt.isBefore(T(java.time.LocalDateTime).now().minusHours(2)) or powerStatus.get().loadSheddingMw > 0 ? 'status-warning' : 'status-available'}"
-                              th:text="${powerStatus.get().observedAt.isBefore(T(java.time.LocalDateTime).now().minusHours(2)) ? 'Outdated reading' : (powerStatus.get().loadSheddingMw > 0 ? 'Load shedding' : 'Grid balanced')}">Grid balanced</span>
-                        <span th:unless="${powerStatus.isPresent()}"
-                              class="status-pill status-warning">No data</span>
-                    </div>
-
-                    <div th:if="${powerStatus.isPresent()}">
-                        <p class="report-description">
-                            Demand <strong th:text="${#numbers.formatInteger(powerStatus.get().demandMw, 1, 'COMMA') + ' MW'}">0 MW</strong>,
-                            supply <strong th:text="${#numbers.formatInteger(powerStatus.get().supplyMw, 1, 'COMMA') + ' MW'}">0 MW</strong>,
-                            with <strong th:text="${#numbers.formatInteger(powerStatus.get().loadSheddingMw, 1, 'COMMA') + ' MW'}">0 MW</strong>
-                            of reported load shedding.
-                        </p>
-                        <div class="report-meta">
-                            <span><i class="bi bi-clock"></i>
-                                <span th:text="${#temporals.format(powerStatus.get().observedAt, 'dd MMM, hh:mm a')}">06 Sep, 01:00 AM</span>
-                            </span>
-                            <span><i class="bi bi-database-check"></i> Public grid data</span>
-                        </div>
-                        <div class="report-meta" th:if="${!powerHistory.isEmpty()}" style="margin-top: 12px;">
-                            <span th:each="snapshot, stat : ${powerHistory}"
-                                  th:if="${stat.index < 5}">
-                                <i class="bi bi-activity"></i>
-                                <span th:text="${#temporals.format(snapshot.observedAt, 'HH:mm') + ' · ' + snapshot.loadSheddingMw + ' MW shed'}">20:00 · 0 MW shed</span>
-                            </span>
-                        </div>
-                    </div>
-
-                    <div th:unless="${powerStatus.isPresent()}">
-                        <p class="report-description">No recent automatic reading is available. Community reports below still work normally.</p>
-                        <div class="report-meta">
-                            <span><i class="bi bi-info-circle"></i> The last good reading will appear here after a successful refresh.</span>
-                        </div>
-                    </div>
+            <div class="section-heading"><div><span class="eyebrow eyebrow-dark">A clearer view of your utilities</span><h2 id="automatic-status-title">Bangladesh service status</h2><p>Public monitoring and community observations, with their sources and limitations.</p></div><a class="section-link" href="/incidents">Explore area observations <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a></div>
+            <div class="report-grid service-grid">
+                <article class="report-card service-card">
+                    <div class="report-top"><div class="utility-icon"><i class="bi bi-lightning-charge-fill" aria-hidden="true"></i></div><div class="service-heading"><p class="utility-name">Electricity</p><h3>National grid</h3><small>Power Grid Bangladesh PLC</small></div><span class="status-pill" th:if="${powerStatus.isPresent()}" th:classappend="${powerStatus.get().observedAt.isBefore(T(java.time.LocalDateTime).now().minusHours(2)) or powerStatus.get().loadSheddingMw > 0 ? 'status-warning' : 'status-available'}" th:text="${powerStatus.get().observedAt.isBefore(T(java.time.LocalDateTime).now().minusHours(2)) ? 'Outdated reading' : (powerStatus.get().loadSheddingMw > 0 ? 'Load shedding' : 'Grid balanced')}"></span><span class="status-pill status-warning" th:unless="${powerStatus.isPresent()}">Awaiting data</span></div>
+                    <div th:if="${powerStatus.isPresent()}" class="service-body"><div class="reading-grid"><div><span>Demand</span><strong th:text="${#numbers.formatInteger(powerStatus.get().demandMw,1,'COMMA')}"></strong><small>MW</small></div><div><span>Supply</span><strong th:text="${#numbers.formatInteger(powerStatus.get().supplyMw,1,'COMMA')}"></strong><small>MW</small></div><div><span>Load shedding</span><strong th:text="${#numbers.formatInteger(powerStatus.get().loadSheddingMw,1,'COMMA')}"></strong><small>MW reported</small></div></div><p class="service-context">National grid readings describe the wider system. Local supply can differ.</p><div class="service-history" th:unless="${powerHistory.empty}"><span>Recent readings</span><div><span th:each="snapshot,stat : ${powerHistory}" th:if="${stat.index < 3}" th:text="${#temporals.format(snapshot.observedAt,'dd MMM HH:mm') + ' · ' + snapshot.loadSheddingMw + ' MW shed'}"></span></div></div></div>
+                    <div class="service-body" th:unless="${powerStatus.isPresent()}"><div class="service-no-data"><i class="bi bi-clock-history" aria-hidden="true"></i><h4>Waiting for a source reading</h4><p>A missing reading does not confirm normal electricity supply.</p></div></div>
+                    <div class="service-footer"><span><i class="bi bi-database-check" aria-hidden="true"></i> Public grid data <time th:if="${powerStatus.isPresent()}" th:text="${#temporals.format(powerStatus.get().observedAt,'dd MMM · HH:mm')}"></time></span><a href="https://erp.powergrid.gov.bd/web/generations/view_demand_supply_loadshed?page=1" target="_blank" rel="noreferrer">View source <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a></div>
                 </article>
-
-                <article class="report-card">
-                    <div class="report-top">
-                        <div class="utility-icon">
-                            <i class="bi bi-globe2"></i>
-                        </div>
-                        <div>
-                            <p class="utility-name">Internet</p>
-                            <h3>Bangladesh network status</h3>
-                            <small>Cloudflare Radar + IODA</small>
-                        </div>
-                        <span th:if="${internetStatus.isPresent()}"
-                              class="status-pill"
-                              th:classappend="${internetStatus.get().checkedAt.isBefore(T(java.time.LocalDateTime).now().minusHours(1)) ? 'status-warning' : internetStatus.get().overallState.cssClass}"
-                              th:text="${internetStatus.get().checkedAt.isBefore(T(java.time.LocalDateTime).now().minusHours(1)) ? 'Outdated reading' : internetStatus.get().overallState.label}">Normal</span>
-                        <span th:unless="${internetStatus.isPresent()}"
-                              class="status-pill status-warning">No data</span>
-                    </div>
-
-                    <div th:if="${internetStatus.isPresent()}">
-                        <p class="report-description" th:text="${internetStatus.get().summary}">No major internet disruption detected.</p>
-                        <div class="report-meta">
-                            <span><i class="bi bi-cloud-check"></i>
-                                Cloudflare: <strong th:text="${internetStatus.get().cloudflareState.label}">Normal</strong>
-                            </span>
-                            <span><i class="bi bi-diagram-3"></i>
-                                IODA: <strong th:text="${internetStatus.get().iodaState.label}">Normal</strong>
-                            </span>
-                            <span th:if="${internetStatus.get().affectedNetwork != null}">
-                                <i class="bi bi-router"></i>
-                                <span th:text="${internetStatus.get().affectedNetwork}">Affected network</span>
-                            </span>
-                            <span><i class="bi bi-clock"></i>
-                                <span th:text="${#temporals.format(internetStatus.get().checkedAt, 'dd MMM, hh:mm a')}">06 Sep, 01:00 AM</span>
-                            </span>
-                        </div>
-                    </div>
-
-                    <div th:unless="${internetStatus.isPresent()}">
-                        <p class="report-description">Live monitoring data is temporarily unavailable. This does not mean the internet is normal or disrupted.</p>
-                        <div class="report-meta">
-                            <span><i class="bi bi-shield-check"></i> A failed provider check is never treated as a healthy signal.</span>
-                        </div>
-                    </div>
+                <article class="report-card service-card">
+                    <div class="report-top"><div class="utility-icon network-icon"><i class="bi bi-globe2" aria-hidden="true"></i></div><div class="service-heading"><p class="utility-name">Internet monitoring</p><h3>Bangladesh network</h3><small>Cloudflare Radar &amp; IODA</small></div><span class="status-pill" th:if="${internetStatus.isPresent()}" th:classappend="${internetStatus.get().checkedAt.isBefore(T(java.time.LocalDateTime).now().minusHours(1)) ? 'status-warning' : internetStatus.get().overallState.cssClass}" th:text="${internetStatus.get().checkedAt.isBefore(T(java.time.LocalDateTime).now().minusHours(1)) ? 'Outdated reading' : internetStatus.get().overallState.label}"></span><span class="status-pill status-warning" th:unless="${internetStatus.isPresent()}">Awaiting data</span></div>
+                    <div class="service-body" th:if="${internetStatus.isPresent()}"><div class="provider-readings"><div><span><i class="bi bi-cloud" aria-hidden="true"></i> Cloudflare</span><strong th:text="${internetStatus.get().cloudflareState.label}"></strong></div><div><span><i class="bi bi-diagram-3" aria-hidden="true"></i> IODA</span><strong th:text="${internetStatus.get().iodaState.label}"></strong></div></div><p class="service-context" th:text="${internetStatus.get().summary}"></p><p class="affected-network" th:if="${internetStatus.get().affectedNetwork != null}"><i class="bi bi-router" aria-hidden="true"></i><span th:text="${internetStatus.get().affectedNetwork}"></span></p></div>
+                    <div class="service-body" th:unless="${internetStatus.isPresent()}"><div class="service-no-data"><i class="bi bi-broadcast" aria-hidden="true"></i><h4>Waiting for network signals</h4><p>A failed provider check does not mean the internet is healthy or disrupted.</p></div></div>
+                    <div class="service-footer"><span><i class="bi bi-broadcast" aria-hidden="true"></i> Independent monitoring <time th:if="${internetStatus.isPresent()}" th:text="${#temporals.format(internetStatus.get().checkedAt,'dd MMM · HH:mm')}"></time></span><a href="/incidents">Area observations <i class="bi bi-arrow-right" aria-hidden="true"></i></a></div>
+                </article>
+                <article class="report-card service-card community-service" th:each="summary : ${utilitySummaries}">
+                    <div class="report-top"><div class="utility-icon" th:classappend="${'utility-' + summary.utility.name().toLowerCase()}"><i th:class="${'bi ' + summary.utility.iconClass}" aria-hidden="true"></i></div><div class="service-heading"><p class="utility-name" th:text="${summary.utility.label}"></p><h3>Neighbourhood observations</h3><small>Shared by community members</small></div><span class="status-pill community-badge" th:text="${summary.count > 0 ? 'Community reports' : 'Awaiting reports'}"></span></div>
+                    <div class="service-body"><div class="community-reading"><strong th:text="${summary.count}">0</strong><div><span th:text="${summary.count == 1 ? 'published observation' : 'published observations'}"></span><small>Across supported areas</small></div></div><p class="service-context" th:if="${summary.latest != null}" th:text="${'Latest: ' + summary.latest.area.displayName + ' · ' + summary.latest.status.label}"></p><p class="service-context" th:unless="${summary.latest != null}">Help your neighbourhood get started. Share a short, first-hand observation about your local service.</p><p class="source-limit">Community observations do not confirm provider-wide availability.</p></div>
+                    <div class="service-footer"><span><i class="bi bi-people" aria-hidden="true"></i> Community observations <time th:if="${summary.latest != null}" th:text="${#temporals.format(summary.latest.reportedAt,'dd MMM · HH:mm')}"></time></span><a th:href="@{/reports(utility=${summary.utility})}">Browse reports <i class="bi bi-arrow-right" aria-hidden="true"></i></a></div>
                 </article>
             </div>
         </div>
@@ -175,7 +94,7 @@
                 </div>
                 <div class="mini-stats">
                     <span><strong th:text="${areaCount}">0</strong><small>supported areas</small></span>
-                    <span><strong th:text="${reports.size()}">0</strong><small>community reports</small></span>
+                    <span><strong th:text="${reports.size()}">0</strong><small>recent reports</small></span>
                     <span><strong th:text="${utilities.length}">5</strong><small>utility types</small></span>
                 </div>
             </div>
@@ -221,6 +140,21 @@
         </div>
     </section>
 
+    <section class="section demo-showcase-section" id="community-demo" aria-labelledby="demo-showcase-title" th:unless="${demoReports.empty}">
+        <div class="container">
+            <div class="section-heading"><div><span class="eyebrow eyebrow-dark">Explore the project</span><h2 id="demo-showcase-title">Community report showcase</h2><p>Explore reporting scenarios across different utilities and neighbourhoods.</p></div><a class="section-link" href="/login">Try a demo account <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a></div>
+            <div class="demo-disclosure"><i class="bi bi-info-circle" aria-hidden="true"></i><p><strong>Demonstration data.</strong> These examples let you explore reports and moderation. They are not real outage reports and do not contribute to live service status.</p><span th:text="${demoReports.size() + ' scenarios'}"></span></div>
+            <div class="report-grid demo-report-grid" data-demo-grid>
+                <article class="report-card demo-report-card" th:each="report,stat : ${demoReports}" th:attr="data-demo-index=${stat.index}">
+                    <div class="demo-card-label"><span><i class="bi bi-box" aria-hidden="true"></i> Demo scenario</span><span th:text="${report.utilityType.label}"></span></div>
+                    <div class="report-top"><div class="utility-icon" th:classappend="${'utility-' + report.utilityType.name().toLowerCase()}"><i th:class="${'bi ' + report.utilityType.iconClass}" aria-hidden="true"></i></div><div><p class="utility-name" th:text="${report.utilityType.label}"></p><h3 th:text="${report.area.name}"></h3><small th:text="${report.area.district}"></small></div></div>
+                    <p class="report-description" th:text="${report.description}"></p><div class="scenario-state"><span>Scenario status</span><span class="status-pill" th:classappend="${report.status.cssClass}" th:text="${report.status.label}"></span></div><div class="card-actions"><span><i class="bi bi-database" aria-hidden="true"></i> Demonstration report</span><a class="btn btn-soft" th:href="@{/reports/{id}(id=${report.id})}">Explore scenario <i class="bi bi-arrow-right" aria-hidden="true"></i></a></div>
+                </article>
+            </div>
+            <div class="showcase-more"><span data-demo-count></span><button type="button" class="btn btn-soft" data-demo-more hidden>Show more scenarios <i class="bi bi-plus-lg" aria-hidden="true"></i></button></div>
+        </div>
+    </section>
+
     <section class="how-section">
         <div class="container">
             <div class="section-heading">
@@ -239,5 +173,6 @@
 </main>
 
 <footer th:replace="~{fragments/layout :: footer}"></footer>
+<script defer th:src="@{/js/home.js}"></script>
 </body>
 </html>

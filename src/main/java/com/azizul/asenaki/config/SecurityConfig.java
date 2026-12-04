@@ -27,6 +27,7 @@ public class SecurityConfig {
                         "/login",
                         "/register",
                         "/css/**",
+                        "/js/**",
                         "/images/**",
                         "/actuator/health",
                         "/error",
