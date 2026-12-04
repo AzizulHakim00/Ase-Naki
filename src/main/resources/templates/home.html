@@ -143,7 +143,7 @@
     <section class="section demo-showcase-section" id="community-demo" aria-labelledby="demo-showcase-title" th:unless="${demoReports.empty}">
         <div class="container">
             <div class="section-heading"><div><span class="eyebrow eyebrow-dark">Explore the project</span><h2 id="demo-showcase-title">Community report showcase</h2><p>Explore reporting scenarios across different utilities and neighbourhoods.</p></div><a class="section-link" href="/login">Try a demo account <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a></div>
-            <div class="demo-disclosure"><i class="bi bi-info-circle" aria-hidden="true"></i><p><strong>Demonstration data.</strong> These database-stored examples let you explore the project. They are not real outage reports and are excluded from live monitoring, public report search and AI evidence.</p><span th:text="${demoReports.size() + ' scenarios'}"></span></div>
+            <div class="demo-disclosure"><i class="bi bi-info-circle" aria-hidden="true"></i><p><strong>Demonstration data.</strong> These examples let you explore reports and moderation. They are not real outage reports and do not contribute to live service status.</p><span th:text="${demoReports.size() + ' scenarios'}"></span></div>
             <div class="report-grid demo-report-grid" data-demo-grid>
                 <article class="report-card demo-report-card" th:each="report,stat : ${demoReports}" th:attr="data-demo-index=${stat.index}">
                     <div class="demo-card-label"><span><i class="bi bi-box" aria-hidden="true"></i> Demo scenario</span><span th:text="${report.utilityType.label}"></span></div>
