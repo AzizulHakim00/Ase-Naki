@@ -22,6 +22,9 @@ class HomeControllerTest {
         var areaRepository = mock(AreaRepository.class);
         var monitoring = mock(MonitoringQueryService.class);
         var model = mock(Model.class);
+        var showcase = mock(com.azizul.asenaki.report.HomeShowcaseService.class);
+        when(showcase.utilitySummaries()).thenReturn(List.of());
+        when(showcase.demoReports()).thenReturn(List.of());
 
         when(reportService.getAllReports()).thenReturn(List.of());
         when(areaRepository.count()).thenReturn(150L);
@@ -30,7 +33,7 @@ class HomeControllerTest {
         when(monitoring.recentPower()).thenReturn(List.of());
 
         var controller = new HomeController(
-                reportService, areaRepository, monitoring);
+                showcase, reportService, areaRepository, monitoring);
 
         var view = controller.home(model);
 

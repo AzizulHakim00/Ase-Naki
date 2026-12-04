@@ -57,6 +57,7 @@ public class IntelligenceController {
                 (r, q, cb) ->
                     cb.and(
                         cb.isFalse(r.get("hidden")),
+                        cb.isFalse(r.get("demonstration")),
                         cb.or(
                             cb.greaterThan(r.get("reportedAt"), LocalDateTime.now().minusHours(24)),
                             cb.greaterThan(
