@@ -12,13 +12,14 @@
           href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
     <link rel="stylesheet" th:href="@{/css/style.css}">
     <link rel="stylesheet" th:href="@{/css/dashboard.css}">
+    <link rel="stylesheet" th:href="@{/css/product.css}">
 </head>
 <body>
 <header th:replace="~{fragments/layout :: navbar}"></header>
-<main class="container dashboard-shell">
+<main id="main-content" tabindex="-1" class="container dashboard-shell">
     <aside class="dashboard-nav" aria-label="Dashboard navigation">
         <div class="workspace-label"><span class="workspace-avatar"><i class="bi bi-person" aria-hidden="true"></i></span><div><strong>My workspace</strong><small>Community member</small></div></div>
-        <nav><a class="is-current" href="#overview"><i class="bi bi-grid" aria-hidden="true"></i> Overview</a><a href="#my-reports"><i class="bi bi-file-earmark-text" aria-hidden="true"></i> My reports</a><a href="#area-updates"><i class="bi bi-bell" aria-hidden="true"></i> Area updates <span class="nav-count" th:text="${updateCount}">0</span></a><a href="#followed-areas"><i class="bi bi-geo-alt" aria-hidden="true"></i> Followed areas</a><a href="/assistant"><i class="bi bi-chat-dots" aria-hidden="true"></i> Utility assistant <i class="bi bi-arrow-up-right nav-arrow" aria-hidden="true"></i></a></nav>
+        <nav><a class="is-current" href="#overview"><i class="bi bi-grid" aria-hidden="true"></i> Overview</a><a href="#my-reports"><i class="bi bi-file-earmark-text" aria-hidden="true"></i> My reports</a><a href="#area-updates"><i class="bi bi-bell" aria-hidden="true"></i> Area updates <span class="nav-count" th:text="${updateCount}">0</span></a><a href="#followed-areas"><i class="bi bi-geo-alt" aria-hidden="true"></i> Followed areas</a><a href="/local-status"><i class="bi bi-broadcast" aria-hidden="true"></i> Local status</a><a href="/monitoring-devices"><i class="bi bi-router" aria-hidden="true"></i> My devices</a><a href="/assistant"><i class="bi bi-chat-dots" aria-hidden="true"></i> Utility assistant <i class="bi bi-arrow-up-right nav-arrow" aria-hidden="true"></i></a></nav>
         <div class="nav-help"><i class="bi bi-people" aria-hidden="true"></i><strong>A better-informed neighbourhood</strong><p>Your observations help others understand local utility conditions.</p><a href="/reports">Explore community reports <i class="bi bi-arrow-right" aria-hidden="true"></i></a></div>
     </aside>
     <div class="dashboard-content" id="overview">

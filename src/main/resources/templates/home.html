@@ -15,11 +15,12 @@
           th:href="@{/images/ase-naki-hero.webp}" fetchpriority="high">
     <link rel="stylesheet" th:href="@{/css/style.css}">
     <link rel="stylesheet" th:href="@{/css/home.css}">
+    <link rel="stylesheet" th:href="@{/css/product.css}">
 </head>
 <body>
 <header th:replace="~{fragments/layout :: navbar}"></header>
 
-<main>
+<main id="main-content" tabindex="-1">
     <section class="hero">
         <div class="container hero-content">
             <div class="hero-copy">
@@ -58,7 +59,7 @@
 
     <section class="section service-section" aria-labelledby="automatic-status-title">
         <div class="container">
-            <div class="section-heading"><div><span class="eyebrow eyebrow-dark">A clearer view of your utilities</span><h2 id="automatic-status-title">Bangladesh service status</h2><p>Public monitoring and community observations, with their sources and limitations.</p></div><a class="section-link" href="/incidents">Explore area observations <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a></div>
+            <div class="section-heading"><div><span class="eyebrow eyebrow-dark">A clearer view of your utilities</span><h2 id="automatic-status-title">Bangladesh service status</h2><p>Public monitoring and community observations, with their sources and limitations.</p></div><a class="section-link" href="/local-status">Explore local evidence <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a></div>
             <div class="monitoring-controls"><span data-monitoring-message role="status" aria-live="polite">Checks every 5 minutes while this page is open. Source publication times can lag.</span><button class="btn btn-soft" type="button" data-monitoring-refresh>Check for updates <i class="bi bi-arrow-clockwise" aria-hidden="true"></i></button></div>
             <div class="report-grid service-grid">
                 <article class="report-card service-card">

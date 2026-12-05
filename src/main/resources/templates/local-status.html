@@ -14,8 +14,34 @@
           th:href="@{/images/ase-naki-hero.webp}" fetchpriority="high">
     <link rel="stylesheet" th:href="@{/css/style.css}">
 <link rel="stylesheet" th:href="@{/css/local.css}">
-</head><body><header th:replace="~{fragments/layout :: navbar}"></header>
-<main class="container workspace local-workspace"><div class="page-heading"><span class="eyebrow eyebrow-dark">Neighbourhood pilot</span><h1>Live local evidence</h1><p>Fresh observations, restoration reports and opt-in device checks. Unknown does not mean normal service.</p></div>
-<section class="panel"><div class="action-row"><label for="local-area">Area</label><select id="local-area"><option value="">All supported areas</option><option th:each="a:${areas}" th:value="${a.id}" th:text="${a.displayName}"></option></select><label for="local-demo">Evidence</label><select id="local-demo"><option value="false">Real observations</option><option value="true">Demo scenarios</option></select><label><input type="checkbox" id="local-history"> Include expired groups</label></div><p id="live-connection" role="status" aria-live="polite">Connecting to updates…</p><p>Resident evidence expires after <strong>15 minutes</strong>. We count each account's latest observation; accounts are not verified independent people. Device results describe only the enrolled connection.</p><a class="btn btn-brand" href="/reports/add">Share an observation</a> <a class="btn btn-soft" href="/monitoring-devices">Connect a monitoring device</a></section>
-<div id="local-results" aria-live="polite"><section class="panel"><h2>Loading evidence…</h2></section></div>
-<section class="panel"><h2>How to interpret these signals</h2><p>Three recent accounts reporting an issue indicate a corroborated community report, not provider confirmation. Mixed reports remain conflicting. Multiple fresh restoration reports indicate reported recovery, not guaranteed availability everywhere.</p><p>Missing device messages mean the device is unreachable. They cannot distinguish a power cut, network failure, app shutdown or sleeping hosting. Physical electricity, water and gas measurements require suitable installed sensors.</p><a href="/incidents">Read source-linked notices and report references →</a></section></main><footer th:replace="~{fragments/layout :: footer}"></footer><script defer th:src="@{/js/local.js}"></script></body></html>
+    <link rel="stylesheet" th:href="@{/css/product.css}">
+</head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+<main id="main-content" tabindex="-1" class="container workspace product-workspace local-workspace">
+    <nav th:replace="~{fragments/layout :: workspaceNav}"></nav>
+    <header class="product-heading">
+        <div><span class="eyebrow eyebrow-dark">Your neighbourhood, connected</span><h1>Live local evidence</h1><p>See what residents and connected devices are observing in your area.</p></div>
+        <a class="btn btn-brand" href="/reports/add"><i class="bi bi-plus-lg" aria-hidden="true"></i> Share an observation</a>
+    </header>
+    <div class="overview-strip" aria-label="Local evidence summary">
+        <div><span class="overview-icon"><i class="bi bi-grid" aria-hidden="true"></i></span><div><strong id="local-group-count">—</strong><span>Fresh service groups</span></div></div>
+        <div><span class="overview-icon amber"><i class="bi bi-exclamation-circle" aria-hidden="true"></i></span><div><strong id="local-affected-count">—</strong><span>Affected account signals</span></div></div>
+        <div><span class="overview-icon blue"><i class="bi bi-router" aria-hidden="true"></i></span><div><strong id="local-probe-count">—</strong><span>Enrolled connectivity probes</span></div></div>
+    </div>
+    <section class="panel local-controls" aria-label="Filter local evidence">
+        <div class="local-filter-grid">
+            <div class="field-group"><label for="local-area">Your area</label><select class="form-select" id="local-area"><option value="">All supported areas</option><option th:each="a:${areas}" th:value="${a.id}" th:text="${a.displayName}"></option></select></div>
+            <div class="field-group"><label for="local-demo">Evidence</label><select class="form-select" id="local-demo"><option value="false">Real observations</option><option value="true">Demo scenarios</option></select></div>
+            <label class="check-option"><input type="checkbox" id="local-history"> Include expired groups</label>
+            <button class="btn btn-soft" type="button" id="local-refresh"><i class="bi bi-arrow-clockwise" aria-hidden="true"></i> Refresh</button>
+        </div>
+        <div class="connection-row"><span class="connection-dot" aria-hidden="true"></span><p id="live-connection" role="status" aria-live="polite">Connecting to updates…</p><span class="freshness-note"><i class="bi bi-clock" aria-hidden="true"></i> Observations expire after 15 minutes</span></div>
+    </section>
+    <div class="content-section-heading"><div><h2>Neighbourhood signals</h2><p>Community observations and device checks are shown separately.</p></div><span class="subtle-badge">Area-level evidence</span></div>
+    <div id="local-results" aria-live="polite" aria-busy="true"><section class="panel evidence-empty"><span class="empty-symbol"><i class="bi bi-broadcast" aria-hidden="true"></i></span><h2>Loading evidence…</h2><p>Checking the latest observations for your selection.</p></section></div>
+    <section class="interpretation-panel" aria-labelledby="interpretation-title"><div><span class="eyebrow eyebrow-dark">Read the signals with context</span><h2 id="interpretation-title">What these updates can tell you</h2><a href="/incidents">Explore source-linked observations <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a></div><div class="interpretation-grid"><div><i class="bi bi-people" aria-hidden="true"></i><h3>Community observations</h3><p>Three affected accounts can corroborate a community disruption. Accounts are not verified independent people; mixed reports stay conflicting.</p></div><div><i class="bi bi-router" aria-hidden="true"></i><h3>Connected devices</h3><p>Checks describe one enrolled connection. A missing heartbeat cannot distinguish lost power, a network issue or a sleeping device.</p></div><div><i class="bi bi-clock-history" aria-hidden="true"></i><h3>Freshness matters</h3><p>Old observations become unknown. No evidence is not proof of normal service. Electricity, water and gas measurements need suitable sensors.</p></div></div></section>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script defer th:src="@{/js/local.js}"></script>
+</body></html>
