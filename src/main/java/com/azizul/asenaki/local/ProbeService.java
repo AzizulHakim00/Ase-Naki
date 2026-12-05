@@ -24,7 +24,7 @@ public class ProbeService {
  public record Sample(@NotBlank @Pattern(regexp="[a-zA-Z0-9-]{1,64}") String eventId,
     @NotNull Instant observedAt,@Min(0) @Max(3) int successfulChecks,@Min(1) @Max(3) int totalChecks) {}
  public record Batch(@NotEmpty @Size(max=30) List<@Valid Sample> samples) {}
- public record DeviceView(Long id,String name,Long areaId,String state,Instant observedAt,Instant lastContact,boolean demonstration) {}
+ public record DeviceView(Long id,String name,Long areaId,String areaName,String state,Instant observedAt,Instant lastContact,boolean demonstration) {}
  public static String hash(String token) {
   try { return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(token.getBytes(StandardCharsets.UTF_8))); }
   catch(NoSuchAlgorithmException e) { throw new IllegalStateException(e); }
@@ -70,7 +70,7 @@ public class ProbeService {
  @Transactional(readOnly=true) public List<DeviceView> publicViews(Long area,boolean demo) {
   return devices.findTop200ByRevokedFalseAndDemonstrationOrderByIdDesc(demo).stream().filter(d->area==null||area.equals(d.getAreaId()))
     .filter(d->accounts.findById(d.getOwnerId()).map(UserAccount::isEnabled).orElse(false))
-    .map(d->new DeviceView(d.getId(),"Community probe",d.getAreaId(),state(d,Instant.now()),d.getLatestObservedAt(),d.getLastContact(),demo)).toList();
+    .map(d->new DeviceView(d.getId(),"Community probe",d.getAreaId(),areas.findById(d.getAreaId()).map(a->a.getDisplayName()).orElse("Unknown area"),state(d,Instant.now()),d.getLatestObservedAt(),d.getLastContact(),demo)).toList();
  }
  @org.springframework.scheduling.annotation.Scheduled(fixedDelay=86400000,initialDelay=600000)
  @Transactional public void retainRecentHistory() { samples.deleteByObservedAtBefore(Instant.now().minus(Duration.ofDays(7))); }
