@@ -98,7 +98,7 @@ class LocalFlowTest {
    assertThat(local.incidents(null,true)).anyMatch(i->i.reportIds().contains(r.getId())&&i.accounts()==2);
    var edit=form();edit.setVersion(r.getVersion());edit.setProvider(f.getProvider());
    if(change.equals("area")) edit.setAreaId(anotherArea);
-   if(change.equals("utility")) edit.setUtilityType(UtilityType.INTERNET);
+   if(change.equals("utility")) edit.setUtilityType(UtilityType.BROADBAND);
    if(change.equals("provider")) edit.setProvider("Different provider");
    reports.update(r.getId(),edit,demo,false);
    assertThat(local.incidents(null,true)).anyMatch(i->i.reportIds().contains(r.getId())&&i.accounts()==1&&i.affected()==1);
