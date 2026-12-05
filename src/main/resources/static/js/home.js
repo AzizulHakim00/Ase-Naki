@@ -3,7 +3,7 @@
     const button = document.querySelector('[data-demo-more]');
     const count = document.querySelector('[data-demo-count]');
     if (!cards.length || !button) return;
-    let visible = Math.min(9, cards.length);
+    let visible = Math.min(6, cards.length);
     const render = () => {
         cards.forEach((card, index) => { card.hidden = index >= visible; });
         button.hidden = visible >= cards.length;
@@ -11,8 +11,9 @@
     };
     button.addEventListener('click', () => {
         const firstNew = cards[visible];
-        visible = Math.min(visible + 9, cards.length);
+        visible = Math.min(visible + 6, cards.length);
         render();
+        document.dispatchEvent(new CustomEvent('ase:content-revealed'));
         const link = firstNew?.querySelector('a');
         if (link) link.focus({preventScroll: true});
     });

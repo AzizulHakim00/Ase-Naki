@@ -5,7 +5,7 @@
         const rows = [...panel.querySelectorAll('[data-filter-row]')];
         const empty = panel.querySelector('[data-filter-empty]');
         if (!search || !status || !rows.length) return;
-        const pageSize = 6;
+        const pageSize = 4;
         let page = 0;
         const pager = document.createElement('div');
         pager.className = 'dashboard-pager';
