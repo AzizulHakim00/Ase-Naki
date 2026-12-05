@@ -15,6 +15,7 @@ public class HomeController {
 
     private final com.azizul.asenaki.report.HomeShowcaseService showcase;
     private final ReportService reportService;
+    private final com.azizul.asenaki.intelligence.SourceCheckRepository checks;
     private final AreaRepository areaRepository;
     private final MonitoringQueryService monitoringQueryService;
 
@@ -27,6 +28,7 @@ public class HomeController {
         model.addAttribute("areaCount", areaRepository.count());
         model.addAttribute("powerStatus", monitoringQueryService.latestPower());
         model.addAttribute("internetStatus", monitoringQueryService.latestInternet());
+        model.addAttribute("powerCheck", checks.findById("Electricity monitoring"));
         model.addAttribute("powerHistory", monitoringQueryService.recentPower());
         return "home";
     }

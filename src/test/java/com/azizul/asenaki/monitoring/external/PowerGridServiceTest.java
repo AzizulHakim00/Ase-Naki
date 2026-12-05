@@ -53,6 +53,22 @@ class PowerGridServiceTest {
     }
 
     @Test
+    void readsBanglaDigitsAndChoosesNewestRowInsteadOfFirst() {
+        String html = "<table><tr><td>০৩-১২-২০২৬</td><td>১৪:০০:০০</td><td>১০৮২০</td><td>১০৮২০</td><td>0</td></tr>"
+            + "<tr><td>০৪-১২-২০২৬</td><td>২২:০০:০০</td><td>৯,৫৬৯</td><td>৯৫৬৯</td><td>০</td></tr></table>";
+        var value = service.parseLatest(html, LocalDateTime.of(2026,12,5,12,0)).orElseThrow();
+        assertThat(value.getObservedAt()).isEqualTo(LocalDateTime.of(2026,12,4,22,0));
+        assertThat(value.getDemandMw()).isEqualTo(9569);
+    }
+
+    @Test
+    void rejectsFutureAndNegativeReadings() {
+        String html = "<table><tr><td>06-12-2026</td><td>14:00</td><td>100</td><td>100</td><td>0</td></tr>"
+            + "<tr><td>04-12-2026</td><td>14:00</td><td>-100</td><td>100</td><td>0</td></tr></table>";
+        assertThat(service.parseLatest(html, LocalDateTime.of(2026,12,5,12,0))).isEmpty();
+    }
+
+    @Test
     void bundledPowerGridIntermediateCaHasExpectedFingerprint() throws Exception {
         var certificate = PowerGridService.loadPinnedIntermediateCertificate();
         byte[] fingerprint = MessageDigest.getInstance("SHA-256")

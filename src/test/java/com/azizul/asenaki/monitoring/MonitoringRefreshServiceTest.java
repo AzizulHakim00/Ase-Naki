@@ -40,7 +40,7 @@ class MonitoringRefreshServiceTest {
 
         var service = new MonitoringRefreshService(
                 powerGrid, cloudflare, ioda,
-                powerRepository, internetRepository, aggregation);
+                powerRepository, internetRepository, aggregation, mock(com.azizul.asenaki.intelligence.SourceCheckRepository.class));
 
         service.refreshAll();
 
@@ -65,7 +65,7 @@ class MonitoringRefreshServiceTest {
         var service = new MonitoringRefreshService(
                 powerGrid, cloudflare, ioda,
                 powerRepository, internetRepository,
-                new MonitoringAggregationService());
+                new MonitoringAggregationService(), mock(com.azizul.asenaki.intelligence.SourceCheckRepository.class));
 
         service.refreshAll();
 
@@ -82,14 +82,14 @@ class MonitoringRefreshServiceTest {
         var internetRepository = mock(InternetStatusSnapshotRepository.class);
 
         InternetStatusSnapshot recent = new InternetStatusSnapshot();
-        recent.setCheckedAt(LocalDateTime.now().minusMinutes(5));
+        recent.setCheckedAt(LocalDateTime.now().minusMinutes(1));
         when(internetRepository.findTopByOrderByCheckedAtDesc())
                 .thenReturn(Optional.of(recent));
 
         var service = new MonitoringRefreshService(
                 powerGrid, cloudflare, ioda,
                 powerRepository, internetRepository,
-                new MonitoringAggregationService());
+                new MonitoringAggregationService(), mock(com.azizul.asenaki.intelligence.SourceCheckRepository.class));
 
         service.refreshIfDue();
 
@@ -119,7 +119,7 @@ class MonitoringRefreshServiceTest {
         var service = new MonitoringRefreshService(
                 powerGrid, cloudflare, ioda,
                 powerRepository, internetRepository,
-                new MonitoringAggregationService());
+                new MonitoringAggregationService(), mock(com.azizul.asenaki.intelligence.SourceCheckRepository.class));
 
         service.refreshIfDue();
 
@@ -128,4 +128,26 @@ class MonitoringRefreshServiceTest {
         verify(ioda).checkBangladesh();
         verify(internetRepository).save(any(InternetStatusSnapshot.class));
     }
+    @Test
+    void olderSourceResponseCannotReplaceNewerSavedReading() {
+        var powerGrid = mock(PowerGridService.class);
+        var cloudflare = mock(CloudflareRadarService.class);
+        var ioda = mock(IodaService.class);
+        var powerRepository = mock(PowerSnapshotRepository.class);
+        var internetRepository = mock(InternetStatusSnapshotRepository.class);
+        PowerSnapshot old = new PowerSnapshot();
+        old.setObservedAt(LocalDateTime.now().minusHours(8));
+        PowerSnapshot current = new PowerSnapshot();
+        current.setObservedAt(LocalDateTime.now().minusMinutes(30));
+        when(powerGrid.fetchLatest()).thenReturn(Optional.of(old));
+        when(powerRepository.findTopByOrderByFetchedAtDesc()).thenReturn(Optional.of(current));
+        when(cloudflare.checkBangladesh()).thenReturn(ProviderSignal.unavailable("Unavailable"));
+        when(ioda.checkBangladesh()).thenReturn(ProviderSignal.unavailable("Unavailable"));
+        var checks = mock(com.azizul.asenaki.intelligence.SourceCheckRepository.class);
+        new MonitoringRefreshService(powerGrid,cloudflare,ioda,powerRepository,internetRepository,
+            new MonitoringAggregationService(),checks).refreshAll();
+        verify(powerRepository,never()).save(any(PowerSnapshot.class));
+        verify(checks).save(any(com.azizul.asenaki.intelligence.SourceCheck.class));
+    }
+
 }
