@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Local monitoring | Ase Naki?</title>
+    <link rel="icon" type="image/webp" th:href="@{/images/app-icon.webp}">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+          rel="stylesheet"
+          integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB"
+          crossorigin="anonymous">
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+    <link rel="preload" as="image" type="image/webp"
+          th:href="@{/images/ase-naki-hero.webp}" fetchpriority="high">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+<link rel="stylesheet" th:href="@{/css/local.css}">
+</head><body><header th:replace="~{fragments/layout :: navbar}"></header>
+<main class="container workspace local-workspace"><div class="page-heading"><span class="eyebrow eyebrow-dark">Neighbourhood pilot</span><h1>Live local evidence</h1><p>Fresh observations, restoration reports and opt-in device checks. Unknown does not mean normal service.</p></div>
+<section class="panel"><div class="action-row"><label for="local-area">Area</label><select id="local-area"><option value="">All supported areas</option><option th:each="a:${areas}" th:value="${a.id}" th:text="${a.displayName}"></option></select><label for="local-demo">Evidence</label><select id="local-demo"><option value="false">Real observations</option><option value="true">Demo scenarios</option></select><label><input type="checkbox" id="local-history"> Include expired groups</label></div><p id="live-connection" role="status" aria-live="polite">Connecting to updates…</p><p>Resident evidence expires after <strong>15 minutes</strong>. We count each account's latest observation; accounts are not verified independent people. Device results describe only the enrolled connection.</p><a class="btn btn-brand" href="/reports/add">Share an observation</a> <a class="btn btn-soft" href="/monitoring-devices">Connect a monitoring device</a></section>
+<div id="local-results" aria-live="polite"><section class="panel"><h2>Loading evidence…</h2></section></div>
+<section class="panel"><h2>How to interpret these signals</h2><p>Three recent accounts reporting an issue indicate a corroborated community report, not provider confirmation. Mixed reports remain conflicting. Multiple fresh restoration reports indicate reported recovery, not guaranteed availability everywhere.</p><p>Missing device messages mean the device is unreachable. They cannot distinguish a power cut, network failure, app shutdown or sleeping hosting. Physical electricity, water and gas measurements require suitable installed sensors.</p><a href="/incidents">Read source-linked notices and report references →</a></section></main><footer th:replace="~{fragments/layout :: footer}"></footer><script defer th:src="@{/js/local.js}"></script></body></html>

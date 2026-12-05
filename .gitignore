@@ -8,3 +8,9 @@ data/
 .DS_Store
 Thumbs.db
 .m2repo/
+
+ase-probe-queue.json
+ase-probe-queue.tmp
+
+__pycache__/
+*.pyc

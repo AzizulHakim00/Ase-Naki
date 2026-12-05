@@ -25,6 +25,7 @@ public class ReportController {
 
   private final ReportService reportService;
   private final AreaRepository areaRepository;
+  private final com.azizul.asenaki.local.LocalStatusService local;
 
   @GetMapping("/add")
   public String showForm(Model model) {
@@ -66,6 +67,7 @@ public class ReportController {
     model.addAttribute(
         "canManage", auth != null && reportService.canManage(report, auth.getName(), admin(auth)));
     model.addAttribute("report", report);
+    model.addAttribute("observations", local.history(id));
     return "reports/details";
   }
 
@@ -81,6 +83,7 @@ public class ReportController {
     form.setDescription(report.getDescription());
     form.setProvider(report.getProvider());
     form.setVersion(report.getVersion());
+    form.setObservedAt(report.getEffectiveObservedAt());
     model.addAttribute("form", form);
     model.addAttribute("reportId", id);
     addOptions(model);

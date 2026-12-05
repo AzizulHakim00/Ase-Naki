@@ -75,8 +75,8 @@
                 </article>
                 <article class="report-card service-card community-service" th:each="summary : ${utilitySummaries}">
                     <div class="report-top"><div class="utility-icon" th:classappend="${'utility-' + summary.utility.name().toLowerCase()}"><i th:class="${'bi ' + summary.utility.iconClass}" aria-hidden="true"></i></div><div class="service-heading"><p class="utility-name" th:text="${summary.utility.label}"></p><h3>Neighbourhood observations</h3><small>Shared by community members</small></div><span class="status-pill community-badge" th:text="${summary.count > 0 ? 'Community reports' : 'Awaiting reports'}"></span></div>
-                    <div class="service-body"><div class="community-reading"><strong th:text="${summary.count}">0</strong><div><span th:text="${summary.count == 1 ? 'published observation' : 'published observations'}"></span><small>Across supported areas</small></div></div><p class="service-context" th:if="${summary.latest != null}" th:text="${'Latest: ' + summary.latest.area.displayName + ' · ' + summary.latest.status.label}"></p><p class="service-context" th:unless="${summary.latest != null}">Help your neighbourhood get started. Share a short, first-hand observation about your local service.</p><p class="source-limit">Community observations do not confirm provider-wide availability.</p></div>
-                    <div class="service-footer"><span><i class="bi bi-people" aria-hidden="true"></i> Community observations <time th:if="${summary.latest != null}" th:text="${#temporals.format(summary.latest.reportedAt,'dd MMM · HH:mm')}"></time></span><a th:href="@{/reports(utility=${summary.utility})}">Browse reports <i class="bi bi-arrow-right" aria-hidden="true"></i></a></div>
+                    <div class="service-body"><div class="community-reading"><strong th:text="${summary.count}">0</strong><div><span th:text="${summary.count == 1 ? 'published observation' : 'published observations'}"></span><small>Across supported areas</small></div></div><p class="service-context" th:if="${summary.latest != null}" th:text="${'Latest: ' + summary.latest.area.displayName + ' · ' + (summary.latest.expired ? 'Expired observation' : summary.latest.status.label)}"></p><p class="service-context" th:unless="${summary.latest != null}">Help your neighbourhood get started. Share a short, first-hand observation about your local service.</p><p class="source-limit">Community observations do not confirm provider-wide availability.</p></div>
+                    <div class="service-footer"><span><i class="bi bi-people" aria-hidden="true"></i> Community observations <time th:if="${summary.latest != null}" th:text="${#temporals.format(summary.latest.effectiveObservedAt,'dd MMM · HH:mm')}"></time></span><a th:href="@{/reports(utility=${summary.utility})}">Browse reports <i class="bi bi-arrow-right" aria-hidden="true"></i></a></div>
                 </article>
             </div>
         </div>
@@ -123,7 +123,7 @@
                     </div>
 
                     <p class="report-description" th:text="${report.description}"></p>
-                    <small class="form-help" th:if="${report.reportedAt.isBefore(T(java.time.LocalDateTime).now().minusHours(1))}">Older observation — current conditions may differ.</small>
+                    <small class="form-help" th:if="${report.expired}">Expired observation — current conditions are unknown.</small>
 
                     <div class="report-meta">
                         <span><i class="bi bi-person"></i> <span th:text="${report.reporter.name}"></span></span>

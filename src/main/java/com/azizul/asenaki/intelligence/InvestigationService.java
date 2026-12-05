@@ -18,13 +18,15 @@ public class InvestigationService {
   private final MonitoringQueryService monitoring;
   private final InvestigationRepository history;
   private final UserService users;
+  private final com.azizul.asenaki.local.LocalStatusService local;
   private final JsonMapper mapper = JsonMapper.builder().build();
   private final Map<Long, Instant> limits = new java.util.concurrent.ConcurrentHashMap<>();
 
   public synchronized Investigation investigate(String question, Long areaId, String email) {
     var user = users.findByEmail(email);
+    var fingerprint = com.azizul.asenaki.local.ProbeService.hash(local.incidents(areaId,false).toString());
     for (var cached : history.findTop10ByUserIdOrderByCreatedAtDesc(user.getId()))
-      if (cached.isAiAvailable()
+      if (java.util.Objects.equals(cached.getLocalEvidenceFingerprint(),fingerprint) && cached.isAiAvailable()
           && cached.getCreatedAt().isAfter(LocalDateTime.now().minusMinutes(5))
           && java.util.Objects.equals(cached.getAreaId(), areaId)
           && java.util.Objects.equals(cached.getQuestion(), question)) return cached;
@@ -37,6 +39,7 @@ public class InvestigationService {
       limits.entrySet().removeIf(e -> e.getValue().isBefore(Instant.now().minusSeconds(60)));
     var item = new Investigation();
     item.setUserId(user.getId());
+    item.setLocalEvidenceFingerprint(fingerprint);
     item.setAreaId(areaId);
     item.setQuestion(question);
     item.setCreatedAt(LocalDateTime.now());
@@ -58,7 +61,7 @@ public class InvestigationService {
                 + " be checked. National data cannot prove local availability. Absence of reports"
                 + " means unknown. Explain conflicts. Answer in the user's language. You have at"
                 + " most 3 tool rounds; use only the supplied read-only tools. Include"
-                + " limitations. All tool timestamps use Asia/Dhaka (UTC+06:00), not UTC. A source you have not consulted is not checked; never claim it has no reports. Respond in plain text with short paragraphs, without Markdown tables or formatting markers."));
+                + " limitations. All tool timestamps use Asia/Dhaka (UTC+06:00), not UTC. A source you have not consulted is not checked; never claim it has no reports. Community observations expire after 15 minutes; expired reports cannot establish current availability. Distinct accounts are not verified independent people. Respond in plain text with short paragraphs, without Markdown tables or formatting markers."));
     messages.add(Map.of("role", "user", "content", question));
     var tools =
         List.<Map<String, Object>>of(
@@ -122,6 +125,9 @@ public class InvestigationService {
   private String execute(String name, Long areaId) {
     return switch (name) {
       case "community_reports" ->
+          local.incidents(areaId,false).stream().limit(8)
+              .map(i -> i.name()+" state="+i.state()+" accounts="+i.accounts()+" newest="+i.newest()+" expires="+i.expiresAt()+" reports="+i.reportIds().stream().map(id->"R"+id).toList())
+              .collect(java.util.stream.Collectors.joining("\n")) + "\nOriginal report evidence:\n" +
           reports.search(areaId, null, null, "", 0).getContent().stream()
               .limit(8)
               .map(
@@ -137,7 +143,8 @@ public class InvestigationService {
                           + " provider="
                           + r.getProvider()
                           + " observed="
-                          + r.getReportedAt()
+                          + r.getEffectiveObservedAt()
+                          + " expired=" + r.isExpired()
                           + " text="
                           + r.getDescription())
               .collect(java.util.stream.Collectors.joining("\n"));

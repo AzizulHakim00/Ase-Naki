@@ -48,6 +48,11 @@ public class UtilityReport {
   private LocalDateTime reportedAt;
 
   private LocalDateTime updatedAt;
+  private LocalDateTime observedAt;
+
+  public LocalDateTime getEffectiveObservedAt() { return observedAt == null ? reportedAt : observedAt; }
+  public boolean isExpired() { return getEffectiveObservedAt().isBefore(LocalDateTime.now().minusMinutes(15)); }
+
 
   @Column(nullable = false, columnDefinition = "boolean default false")
   private boolean hidden = false;

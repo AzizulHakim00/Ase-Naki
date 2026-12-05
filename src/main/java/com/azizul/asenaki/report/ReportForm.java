@@ -26,6 +26,8 @@ public class ReportForm {
   private MultipartFile evidence;
   private boolean removeEvidence;
   private Long version;
+  @org.springframework.format.annotation.DateTimeFormat(pattern="yyyy-MM-dd'T'HH:mm")
+  private java.time.LocalDateTime observedAt;
 
   @Size(max = 100)
   private String provider;
