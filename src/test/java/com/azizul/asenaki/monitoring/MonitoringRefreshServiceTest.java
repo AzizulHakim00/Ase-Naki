@@ -40,7 +40,7 @@ class MonitoringRefreshServiceTest {
 
         var service = new MonitoringRefreshService(
                 powerGrid, cloudflare, ioda,
-                powerRepository, internetRepository, aggregation);
+                powerRepository, internetRepository, aggregation, mock(com.azizul.asenaki.intelligence.SourceCheckRepository.class));
 
         service.refreshAll();
 
@@ -65,7 +65,7 @@ class MonitoringRefreshServiceTest {
         var service = new MonitoringRefreshService(
                 powerGrid, cloudflare, ioda,
                 powerRepository, internetRepository,
-                new MonitoringAggregationService());
+                new MonitoringAggregationService(), mock(com.azizul.asenaki.intelligence.SourceCheckRepository.class));
 
         service.refreshAll();
 
@@ -82,14 +82,14 @@ class MonitoringRefreshServiceTest {
         var internetRepository = mock(InternetStatusSnapshotRepository.class);
 
         InternetStatusSnapshot recent = new InternetStatusSnapshot();
-        recent.setCheckedAt(LocalDateTime.now().minusMinutes(5));
+        recent.setCheckedAt(LocalDateTime.now().minusMinutes(1));
         when(internetRepository.findTopByOrderByCheckedAtDesc())
                 .thenReturn(Optional.of(recent));
 
         var service = new MonitoringRefreshService(
                 powerGrid, cloudflare, ioda,
                 powerRepository, internetRepository,
-                new MonitoringAggregationService());
+                new MonitoringAggregationService(), mock(com.azizul.asenaki.intelligence.SourceCheckRepository.class));
 
         service.refreshIfDue();
 
@@ -119,7 +119,7 @@ class MonitoringRefreshServiceTest {
         var service = new MonitoringRefreshService(
                 powerGrid, cloudflare, ioda,
                 powerRepository, internetRepository,
-                new MonitoringAggregationService());
+                new MonitoringAggregationService(), mock(com.azizul.asenaki.intelligence.SourceCheckRepository.class));
 
         service.refreshIfDue();
 

@@ -33,7 +33,7 @@ class HomeControllerTest {
         when(monitoring.recentPower()).thenReturn(List.of());
 
         var controller = new HomeController(
-                showcase, reportService, areaRepository, monitoring);
+                showcase, reportService, mock(com.azizul.asenaki.intelligence.SourceCheckRepository.class), areaRepository, monitoring);
 
         var view = controller.home(model);
 

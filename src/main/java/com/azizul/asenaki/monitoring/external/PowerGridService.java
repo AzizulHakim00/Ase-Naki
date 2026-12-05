@@ -45,27 +45,25 @@ public class PowerGridService {
   }
 
   public Optional<PowerSnapshot> fetchLatest() {
-    try {
-      String html =
-          restClient.get().uri(url).accept(MediaType.TEXT_HTML).retrieve().body(String.class);
-      Optional<PowerSnapshot> snapshot = parseLatest(html, LocalDateTime.now());
-      snapshot.ifPresent(
-          value ->
-              log.info(
-                  "Power Grid Bangladesh refreshed: observedAt={}, demandMw={}, supplyMw={},"
-                      + " loadSheddingMw={}",
-                  value.getObservedAt(),
-                  value.getDemandMw(),
-                  value.getSupplyMw(),
-                  value.getLoadSheddingMw()));
-      return snapshot;
-    } catch (RuntimeException exception) {
-      log.warn(
-          "Power Grid Bangladesh data refresh failed: {} ({})",
-          exception.getClass().getSimpleName(),
-          safeMessage(exception));
-      return Optional.empty();
+    PowerSnapshot newest = null;
+    var urls = new java.util.ArrayList<String>();
+    urls.add(url);
+    if (url.startsWith("https://erp.powergrid.gov.bd/web/generations/view_demand_supply_loadshed")
+        && !url.contains("_bn"))
+      urls.add("https://erp.powergrid.gov.bd/web/generations/view_demand_supply_loadshed_bn");
+    for (String sourceUrl : urls) {
+      try {
+        String html = restClient.get().uri(sourceUrl).accept(MediaType.TEXT_HTML).retrieve().body(String.class);
+        var result = parseLatest(html, LocalDateTime.now());
+        if (result.isPresent() && (newest == null || result.get().getObservedAt().isAfter(newest.getObservedAt())))
+          newest = result.get();
+      } catch (RuntimeException exception) {
+        log.warn("Power Grid source unavailable: {} ({})", exception.getClass().getSimpleName(), safeMessage(exception));
+      }
     }
+    if (newest != null) log.info("Power Grid Bangladesh refreshed: observedAt={}, demandMw={}, supplyMw={}, loadSheddingMw={}",
+        newest.getObservedAt(), newest.getDemandMw(), newest.getSupplyMw(), newest.getLoadSheddingMw());
+    return Optional.ofNullable(newest);
   }
 
   Optional<PowerSnapshot> parseLatest(String html, LocalDateTime fetchedAt) {
@@ -73,7 +71,8 @@ public class PowerGridService {
       return Optional.empty();
     }
 
-    for (Element row : Jsoup.parse(html).select("table tr")) {
+    PowerSnapshot newest = null;
+    for (Element row : Jsoup.parse(asciiDigits(html)).select("table tr")) {
       var cells = row.select("td");
       if (cells.size() < 5) {
         continue;
@@ -91,13 +90,15 @@ public class PowerGridService {
         snapshot.setSupplyMw(parseMw(cells.get(3).text()));
         snapshot.setLoadSheddingMw(parseMw(cells.get(4).text()));
         snapshot.setSource(SOURCE);
-        return Optional.of(snapshot);
+        if (observedAt.isAfter(fetchedAt.plusMinutes(10)) || snapshot.getDemandMw() < 0
+            || snapshot.getSupplyMw() < 0 || snapshot.getLoadSheddingMw() < 0) continue;
+        if (newest == null || observedAt.isAfter(newest.getObservedAt())) newest = snapshot;
       } catch (RuntimeException ignored) {
         // Skip header-like or malformed rows and try the next one.
       }
     }
 
-    return Optional.empty();
+    return Optional.ofNullable(newest);
   }
 
   static X509Certificate loadPinnedIntermediateCertificate() {
@@ -114,6 +115,15 @@ public class PowerGridService {
       return LocalDateTime.of(date.plusDays(1), LocalTime.MIDNIGHT);
     }
     return LocalDateTime.of(date, LocalTime.parse(timeToken));
+  }
+
+  private static String asciiDigits(String value) {
+    var result = new StringBuilder();
+    for (char c : value.toCharArray()) {
+      int digit = Character.digit(c, 10);
+      result.append(digit >= 0 ? (char) ('0' + digit) : c);
+    }
+    return result.toString();
   }
 
   private int parseMw(String value) {
