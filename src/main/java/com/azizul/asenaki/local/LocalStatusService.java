@@ -34,7 +34,7 @@ public class LocalStatusService {
     }
     for(var o:observations.findTop2000ByObservedAtAfterOrderByObservedAtDesc(now.minusHours(24))) {
       var r=byId.get(o.getReportId());
-      if(r!=null) signals.get(key(r)).add(new LocalEvidence.Signal(o.getUserId(),o.getStatus(),o.getObservedAt(),r.getId()));
+      if(r!=null && key(r).equals(o.getContextKey())) signals.get(key(r)).add(new LocalEvidence.Signal(o.getUserId(),o.getStatus(),o.getObservedAt(),r.getId()));
     }
     var result=new ArrayList<Incident>();
     for(var entry:signals.entrySet()) {
@@ -56,7 +56,7 @@ public class LocalStatusService {
       throw new IllegalArgumentException("Low pressure applies to gas and water.");
     var u=users.findByEmail(email);
     if(observations.existsByReportIdAndUserIdAndObservedAtAfter(id,u.getId(),LocalDateTime.now().minusMinutes(1))) return false;
-    var o=new Observation();o.setReportId(id);o.setUserId(u.getId());o.setStatus(status);o.setObservedAt(LocalDateTime.now());observations.save(o);return true;
+    var o=new Observation();o.setReportId(id);o.setUserId(u.getId());o.setContextKey(key(r));o.setStatus(status);o.setObservedAt(LocalDateTime.now());observations.save(o);return true;
   }
   @Transactional(readOnly=true)
   public List<Map<String,Object>> updates(String email, java.util.Set<Long> followed, LocalDateTime since) {
@@ -64,7 +64,7 @@ public class LocalStatusService {
     var result=new ArrayList<Map<String,Object>>();
     for(var o:observations.findTop2000ByObservedAtAfterOrderByObservedAtDesc(since)) {
       var r=reports.findById(o.getReportId()).orElse(null);
-      if(r!=null && !r.isHidden() && r.isDemonstration()==DemoAccountsSeeder.isDemo(email) && followed.contains(r.getArea().getId()))
+      if(r!=null && key(r).equals(o.getContextKey()) && !r.isHidden() && r.isDemonstration()==DemoAccountsSeeder.isDemo(email) && followed.contains(r.getArea().getId()))
         result.add(Map.of("id",r.getId(),"name",r.getArea().getName()+" · "+r.getUtilityType().getLabel(),"status",o.getStatus().getLabel(),"at",o.getObservedAt()));
       if(result.size()>=30) break;
     }

@@ -27,6 +27,7 @@ class LocalFlowTest {
  @Autowired ProbeService probes;
  @Autowired ProbeDeviceRepository devices;
  @Autowired ProbeSampleRepository samples;
+ @Autowired ObservationRepository observations;
  MockMvc mvc;
  final String demo="showcase.user@asenaki.bd";
  @BeforeEach void setup(){mvc=MockMvcBuilders.webAppContextSetup(context).apply(springSecurity()).build();}
@@ -88,4 +89,66 @@ class LocalFlowTest {
     .content("{\"samples\":[{\"eventId\":\"future\",\"observedAt\":\""+Instant.now().plusSeconds(3600)+"\",\"successfulChecks\":1,\"totalChecks\":2}]}"))
     .andExpect(status().isBadRequest());
  }
+ @Test void confirmationsDoNotMoveWhenReportContextChanges(){
+  var originalArea=areas.findAll().getFirst().getId();
+  var anotherArea=areas.findAll().stream().filter(a->!a.getId().equals(originalArea)).findFirst().orElseThrow().getId();
+  for(String change:List.of("area","utility","provider")) {
+   var f=form();f.setProvider("Context check "+change);var r=reports.saveReport(f,demo);
+   local.confirm(r.getId(),UtilityStatus.AVAILABLE,"showcase.admin@asenaki.bd");
+   assertThat(local.incidents(null,true)).anyMatch(i->i.reportIds().contains(r.getId())&&i.accounts()==2);
+   var edit=form();edit.setVersion(r.getVersion());edit.setProvider(f.getProvider());
+   if(change.equals("area")) edit.setAreaId(anotherArea);
+   if(change.equals("utility")) edit.setUtilityType(UtilityType.INTERNET);
+   if(change.equals("provider")) edit.setProvider("Different provider");
+   reports.update(r.getId(),edit,demo,false);
+   assertThat(local.incidents(null,true)).anyMatch(i->i.reportIds().contains(r.getId())&&i.accounts()==1&&i.affected()==1);
+   assertThat(local.updates(demo,Set.of(originalArea,anotherArea),LocalDateTime.now().minusMinutes(5)))
+     .noneMatch(o->o.get("id").equals(r.getId()));
+   assertThat(local.history(r.getId())).hasSize(1);
+  }
+ }
+ @Test void providerCapitalizationAndSpacesDoNotDiscardConfirmations(){
+  var f=form();f.setProvider("Pilot ISP");var r=reports.saveReport(f,demo);
+  local.confirm(r.getId(),UtilityStatus.AVAILABLE,"showcase.admin@asenaki.bd");
+  var edit=form();edit.setVersion(r.getVersion());edit.setProvider("  PILOT ISP  ");reports.update(r.getId(),edit,demo,false);
+  assertThat(local.incidents(r.getArea().getId(),true)).anyMatch(i->i.reportIds().contains(r.getId())&&i.accounts()==2);
+ }
+ @Test void oldUnscopedConfirmationsStayInHistoryOnly(){
+  var r=reports.saveReport(form(),demo);
+  var old=new Observation();old.setReportId(r.getId());old.setUserId(-1L);old.setStatus(UtilityStatus.AVAILABLE);old.setObservedAt(LocalDateTime.now());observations.save(old);
+  assertThat(local.incidents(null,true)).anyMatch(i->i.reportIds().contains(r.getId())&&i.accounts()==1);
+  assertThat(local.history(r.getId())).hasSize(1);
+ }
+ @Test void expiredDeviceCannotUploadOrAppearPubliclyAndDoesNotConsumeQuota() throws Exception {
+  var area=areas.findAll().getFirst().getId();String token=probes.enroll(demo,area,"Expired laptop");
+  var expired=probes.mine(demo).getFirst();expired.setCreatedAt(Instant.now().minus(Duration.ofDays(91)));
+  expired.setLatestObservedAt(Instant.now());expired.setSuccessfulChecks(2);expired.setTotalChecks(2);devices.saveAndFlush(expired);
+  assertThat(expired.getTokenStatus()).contains("Expired");
+  assertThat(ProbeService.state(expired,Instant.now())).contains("token expired");
+  assertThat(probes.publicViews(null,true)).noneMatch(d->d.id().equals(expired.getId()));
+  mvc.perform(post("/api/probes/heartbeat").header("Authorization","Bearer "+token).contentType("application/json")
+   .content("{\"samples\":[{\"eventId\":\"expired\",\"observedAt\":\""+Instant.now()+"\",\"successfulChecks\":2,\"totalChecks\":2}]}"))
+   .andExpect(status().isUnauthorized());
+  for(int n=0;n<3;n++) probes.enroll(demo,area,"Current laptop "+n);
+  assertThatThrownBy(()->probes.enroll(demo,area,"One too many")).isInstanceOf(IllegalArgumentException.class);
+  mvc.perform(get("/monitoring-devices").with(user(demo))).andExpect(status().isOk()).andExpect(content().string(org.hamcrest.Matchers.containsString("Expired token")));
+ }
+ @Test void invalidEnrollmentKeepsFormAndExplainsRecovery() throws Exception {
+  var area=areas.findAll().getFirst().getId();
+  mvc.perform(post("/monitoring-devices").with(user(demo)).with(csrf()).param("areaId","-1").param("name","My laptop"))
+   .andExpect(status().isOk()).andExpect(view().name("devices")).andExpect(model().attribute("deviceName","My laptop"))
+   .andExpect(model().attribute("enrollmentError","Choose an available area for this device."));
+  mvc.perform(post("/monitoring-devices").with(user(demo)).with(csrf()).param("areaId",area.toString()).param("name"," "))
+   .andExpect(status().isOk()).andExpect(model().attribute("selectedArea",area))
+   .andExpect(model().attribute("enrollmentError","Choose a device name of 1–60 characters."));
+  mvc.perform(post("/monitoring-devices").with(user(demo)).with(csrf()).param("name","My laptop"))
+   .andExpect(status().isOk()).andExpect(model().attributeExists("enrollmentError"));
+ }
+ @Test void tokenStopsExactlyAtExpiry(){
+  var d=new ProbeDevice();d.setCreatedAt(Instant.parse("2026-01-01T00:00:00Z"));
+  assertThat(d.isActiveAt(d.getExpiresAt().minusNanos(1))).isTrue();
+  assertThat(d.isActiveAt(d.getExpiresAt())).isFalse();
+  d.setRevoked(true);assertThat(d.isActiveAt(d.getCreatedAt())).isFalse();
+ }
+
 }

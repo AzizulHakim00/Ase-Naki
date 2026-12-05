@@ -16,4 +16,8 @@ public class ProbeDevice {
   private Instant latestObservedAt;
   private Integer successfulChecks;
   private Integer totalChecks;
+
+  public Instant getExpiresAt() { return createdAt == null ? null : createdAt.plus(java.time.Duration.ofDays(90)); }
+  public boolean isActiveAt(Instant now) { return !revoked && getExpiresAt() != null && getExpiresAt().isAfter(now); }
+  public String getTokenStatus() { return revoked ? "Revoked" : isActiveAt(Instant.now()) ? "Active token" : "Expired token — enroll again"; }
 }

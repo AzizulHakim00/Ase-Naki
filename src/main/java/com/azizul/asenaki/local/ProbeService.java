@@ -30,9 +30,10 @@ public class ProbeService {
   catch(NoSuchAlgorithmException e) { throw new IllegalStateException(e); }
  }
  @Transactional public String enroll(String email,Long area,String name) {
-  var u=users.findByEmail(email); areas.findById(area).orElseThrow();
+  var u=users.findByEmail(email);
+  if(area==null || !areas.existsById(area)) throw new IllegalArgumentException("Choose an available area for this device.");
   if(name==null || name.strip().isEmpty() || name.length()>60) throw new IllegalArgumentException("Choose a device name of 1–60 characters.");
-  if(devices.findByOwnerIdOrderByIdDesc(u.getId()).stream().filter(d->!d.isRevoked()).count()>=3) throw new IllegalArgumentException("Revoke an existing device before adding another (maximum 3).");
+  if(devices.findByOwnerIdOrderByIdDesc(u.getId()).stream().filter(d->d.isActiveAt(Instant.now())).count()>=3) throw new IllegalArgumentException("Revoke an existing device before adding another (maximum 3).");
   byte[] bytes=new byte[32];new SecureRandom().nextBytes(bytes);
   String token=Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
   var d=new ProbeDevice();d.setOwnerId(u.getId());d.setAreaId(area);d.setName(name.strip());d.setTokenHash(hash(token));d.setCreatedAt(Instant.now());d.setDemonstration(DemoAccountsSeeder.isDemo(email));devices.save(d);return token;
@@ -46,7 +47,7 @@ public class ProbeService {
   if(authorization==null || !authorization.startsWith("Bearer ") || authorization.length()>150) throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
   var d=devices.findByTokenHash(hash(authorization.substring(7))).orElseThrow(()->new ResponseStatusException(HttpStatus.UNAUTHORIZED));
   var now=Instant.now();
-  if(d.isRevoked() || d.getCreatedAt().plus(Duration.ofDays(90)).isBefore(now) || !accounts.findById(d.getOwnerId()).map(UserAccount::isEnabled).orElse(false)) throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
+  if(!d.isActiveAt(now) || !accounts.findById(d.getOwnerId()).map(UserAccount::isEnabled).orElse(false)) throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
   if(d.getLastContact()!=null && d.getLastContact().plusSeconds(25).isAfter(now)) throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS);
   for(var s:batch.samples()) {
    if(s.observedAt().isAfter(now.plusSeconds(30)) || s.observedAt().isBefore(now.minus(Duration.ofDays(1))) || s.successfulChecks()>s.totalChecks()) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Invalid observation time or check counts");
@@ -59,6 +60,7 @@ public class ProbeService {
   d.setLastContact(now);devices.save(d);
  }
  public static String state(ProbeDevice d,Instant now) {
+  if(!d.isActiveAt(now)) return d.isRevoked()?"Monitoring stopped — access revoked":"Monitoring stopped — token expired";
   if(d.getLatestObservedAt()==null) return "Unknown — waiting for first sample";
   if(d.getLatestObservedAt().plusSeconds(150).isBefore(now)) return "Device unreachable — power and internet undetermined";
   return d.getSuccessfulChecks()==0?"Connectivity checks failed — cause unverified":d.getSuccessfulChecks().equals(d.getTotalChecks())?"Connectivity checks passing":"Partial connectivity — some targets unreachable";
@@ -68,7 +70,7 @@ public class ProbeService {
   var d=devices.findById(id).orElseThrow();if(!d.getOwnerId().equals(users.findByEmail(email).getId())) throw new org.springframework.security.access.AccessDeniedException("Device ownership required");return samples.findTop30ByDeviceIdOrderByObservedAtDesc(id);
  }
  @Transactional(readOnly=true) public List<DeviceView> publicViews(Long area,boolean demo) {
-  return devices.findTop200ByRevokedFalseAndDemonstrationOrderByIdDesc(demo).stream().filter(d->area==null||area.equals(d.getAreaId()))
+  return devices.findTop200ByRevokedFalseAndDemonstrationOrderByIdDesc(demo).stream().filter(d->d.isActiveAt(Instant.now())).filter(d->area==null||area.equals(d.getAreaId()))
     .filter(d->accounts.findById(d.getOwnerId()).map(UserAccount::isEnabled).orElse(false))
     .map(d->new DeviceView(d.getId(),"Community probe",d.getAreaId(),areas.findById(d.getAreaId()).map(a->a.getDisplayName()).orElse("Unknown area"),state(d,Instant.now()),d.getLatestObservedAt(),d.getLastContact(),demo)).toList();
  }

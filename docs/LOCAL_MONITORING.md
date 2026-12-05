@@ -6,13 +6,15 @@ Choose one area you can actually observe. Ask consenting participants to registe
 
 Create a report with area, utility, provider and the time you observed the condition (Dhaka time). Another resident opens the report and confirms their own current condition, including working/restored status. Each account contributes only its latest observation to each area/utility/provider group. Accounts are not verified independent people. Evidence expires after 15 minutes; description edits do not renew it. Future observations are rejected. Mixed evidence is conflicting, no evidence is Unknown, and three affected accounts produce a corroborated *community report*, not provider verification. Two working accounts following an affected observation produce reported restoration, not a guarantee for every home.
 
+Follow-ups stay tied to the area, utility and normalized provider recorded when they were submitted. Changing that context removes earlier follow-ups from current assessments and followed-area updates, while keeping their history. Legacy follow-ups without recorded context remain history only.
+
 Real and demonstration evidence are separated. Shared demo users can contribute only to demonstration reports. Moderated or deleted reports disappear from local evidence. The system scans up to 1,000 latest reports and 2,000 recent follow-ups; this is a small pilot, not nationwide coverage.
 
 ## Opt-in laptop agent (Windows, macOS or Linux)
 
 1. Install Python 3.10+ and pull the latest repository.
 2. Sign in and open `/monitoring-devices`. Select your pilot area, name the device and consent to publishing anonymous area-level connectivity results.
-3. Copy the token shown once. The server stores only its SHA-256 hash. Do not commit it or paste it into chat. Maximum three active devices per account. Tokens expire after 90 days and can be revoked immediately.
+3. Copy the token shown once. The server stores only its SHA-256 hash. Do not commit it or paste it into chat. Maximum three active devices per account. Tokens expire after 90 days and can be revoked immediately. Expired devices remain in your private history, are excluded from the public dashboard and do not consume an active device slot. Enroll again to resume monitoring.
 4. Run `python tools/network_agent.py --server https://ase-naki-x5ie.onrender.com --consent`. Enter the token in the hidden prompt. Add `--once` for one check. No packages or background installation are required.
 5. Keep the laptop awake and terminal open. Ctrl+C stops it. Revoke the token from the device page when finished.
 
