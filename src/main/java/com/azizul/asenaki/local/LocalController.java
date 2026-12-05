@@ -25,7 +25,7 @@ public class LocalController {
  @GetMapping(value="/api/local/events",produces="text/event-stream") @ResponseBody
  public SseEmitter events(){return live.connect();}
  @PostMapping("/reports/{id}/confirm") public String confirm(@PathVariable Long id,@RequestParam UtilityStatus status,Authentication auth,RedirectAttributes flash){
-  local.confirm(id,status,auth.getName());flash.addFlashAttribute("success","Your current observation was recorded. Each account counts once per incident.");return "redirect:/reports/"+id;
+  boolean recorded=local.confirm(id,status,auth.getName());flash.addFlashAttribute("success",recorded?"Your current observation was recorded. Each account counts once per incident.":"Please wait one minute between observations on the same report. Your earlier observation remains recorded.");return "redirect:/reports/"+id;
  }
  @GetMapping("/monitoring-devices") public String devices(Authentication auth,Model model){
   model.addAttribute("devices",probes.mine(auth.getName()));model.addAttribute("areas",areas.findAllByOrderByNameAsc());return "devices";

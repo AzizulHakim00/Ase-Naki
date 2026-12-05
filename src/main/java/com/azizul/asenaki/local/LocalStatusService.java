@@ -49,14 +49,14 @@ public class LocalStatusService {
   private String key(UtilityReport r) { return r.getArea().getId()+":"+r.getUtilityType()+":"+provider(r); }
 
   @Transactional
-  public void confirm(Long id, UtilityStatus status, String email) {
+  public boolean confirm(Long id, UtilityStatus status, String email) {
     var r=reports.findById(id).orElseThrow();
     if(r.isHidden() || r.isDemonstration()!=DemoAccountsSeeder.isDemo(email)) throw new AccessDeniedException("Use reports in your account's data group.");
     if(status==UtilityStatus.LOW_PRESSURE && r.getUtilityType()!=UtilityType.GAS && r.getUtilityType()!=UtilityType.WATER)
       throw new IllegalArgumentException("Low pressure applies to gas and water.");
     var u=users.findByEmail(email);
-    if(observations.existsByReportIdAndUserIdAndObservedAtAfter(id,u.getId(),LocalDateTime.now().minusMinutes(1))) return;
-    var o=new Observation();o.setReportId(id);o.setUserId(u.getId());o.setStatus(status);o.setObservedAt(LocalDateTime.now());observations.save(o);
+    if(observations.existsByReportIdAndUserIdAndObservedAtAfter(id,u.getId(),LocalDateTime.now().minusMinutes(1))) return false;
+    var o=new Observation();o.setReportId(id);o.setUserId(u.getId());o.setStatus(status);o.setObservedAt(LocalDateTime.now());observations.save(o);return true;
   }
   @Transactional(readOnly=true)
   public List<Map<String,Object>> updates(String email, java.util.Set<Long> followed, LocalDateTime since) {

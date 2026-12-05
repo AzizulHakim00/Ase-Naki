@@ -15,6 +15,8 @@ public class Investigation {
 
   private Long userId;
   private Long areaId;
+  @jakarta.persistence.Column(length=64)
+  private String localEvidenceFingerprint;
 
   @Column(length = 500)
   private String question;

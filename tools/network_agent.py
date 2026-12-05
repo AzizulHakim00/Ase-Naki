@@ -52,6 +52,10 @@ def recent(data, now):
             continue
     return result[-1440:]
 
+class NoUploadRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, request, fp, code, message, headers, new_url):
+        raise urllib.error.HTTPError(request.full_url, code, "Upload redirects refused", headers, fp)
+
 def run(args):
     if not args.consent:
         raise SystemExit("Read docs/LOCAL_MONITORING.md, then pass --consent to opt in. No monitoring started.")
@@ -66,6 +70,7 @@ def run(args):
     endpoint = args.server.rstrip("/") + "/api/probes/heartbeat"
     queue_path = pathlib.Path(args.queue)
     pending = load_queue(queue_path)
+    uploader = urllib.request.build_opener(NoUploadRedirect())
     print("Checking these HTTPS destinations:", ", ".join(TARGETS), flush=True)
     print("Uploading only timestamps and success counts to", parsed.netloc, flush=True)
     print("Ctrl+C stops monitoring. No background service is installed.", flush=True)
@@ -83,7 +88,7 @@ def run(args):
         request = urllib.request.Request(endpoint, data=json.dumps({"samples": batch}).encode(), method="POST",
             headers={"Content-Type": "application/json", "Authorization": "Bearer " + token.strip()})
         try:
-            with urllib.request.urlopen(request, timeout=30) as response:
+            with uploader.open(request, timeout=30) as response:
                 if response.status != 204:
                     raise OSError("Unexpected server response")
             sent = {item["eventId"] for item in batch}

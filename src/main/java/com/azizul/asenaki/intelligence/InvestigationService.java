@@ -24,9 +24,9 @@ public class InvestigationService {
 
   public synchronized Investigation investigate(String question, Long areaId, String email) {
     var user = users.findByEmail(email);
-    var latestEvidence = local.incidents(areaId,false).stream().map(com.azizul.asenaki.local.LocalStatusService.Incident::newest).filter(java.util.Objects::nonNull).max(LocalDateTime::compareTo).orElse(LocalDateTime.MIN);
+    var fingerprint = com.azizul.asenaki.local.ProbeService.hash(local.incidents(areaId,false).toString());
     for (var cached : history.findTop10ByUserIdOrderByCreatedAtDesc(user.getId()))
-      if (cached.getCreatedAt().isAfter(latestEvidence) && cached.isAiAvailable()
+      if (java.util.Objects.equals(cached.getLocalEvidenceFingerprint(),fingerprint) && cached.isAiAvailable()
           && cached.getCreatedAt().isAfter(LocalDateTime.now().minusMinutes(5))
           && java.util.Objects.equals(cached.getAreaId(), areaId)
           && java.util.Objects.equals(cached.getQuestion(), question)) return cached;
@@ -39,6 +39,7 @@ public class InvestigationService {
       limits.entrySet().removeIf(e -> e.getValue().isBefore(Instant.now().minusSeconds(60)));
     var item = new Investigation();
     item.setUserId(user.getId());
+    item.setLocalEvidenceFingerprint(fingerprint);
     item.setAreaId(areaId);
     item.setQuestion(question);
     item.setCreatedAt(LocalDateTime.now());

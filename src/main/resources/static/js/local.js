@@ -15,7 +15,7 @@
    if(data.demonstration)content.append(el('p','Demonstration evidence — excluded from real service conditions.','alert alert-info'));
    if(!data.incidents.length) {const empty=el('section',null,'panel');empty.append(el('h2','Unknown — no observations for this selection'),el('p','No evidence is not proof of normal service. Share a first-hand observation to get started.'));content.append(empty);}
    for(const incident of data.incidents) {
-    const card=el('article',null,'panel');card.append(el('h2',incident.name),el('span',incident.state,'status-pill status-warning'),el('p',`${incident.accounts} distinct accounts · ${incident.working} working · ${incident.affected} affected`),el('small','Newest: '+time(incident.newest)),el('small','Evidence expires: '+time(incident.expiresAt)));
+    const card=el('article',null,'panel');card.append(el('h2',incident.name),el('span',incident.state,'status-pill status-warning'),el('p',`${incident.accounts} distinct accounts · ${incident.working} working · ${incident.affected} affected`),el('small','Newest: '+time(incident.newest)),el('small','Last fresh evidence expires: '+time(incident.expiresAt)));
     const links=el('div',null,'action-row');for(const id of incident.reportIds){const a=el('a','Report #'+id,'btn btn-soft');a.href='/reports/'+id;links.append(a);}card.append(links);content.append(card);
    }
    const probes=el('section',null,'panel');probes.append(el('h2','Opt-in connectivity probes'));
