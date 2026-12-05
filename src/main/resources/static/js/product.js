@@ -3,6 +3,16 @@
   document.querySelectorAll('.workspace-tabs a, .nav-links > a').forEach(link => {
     if (new URL(link.href, window.location.origin).pathname === path) link.setAttribute('aria-current', 'page');
   });
+  document.querySelectorAll('.source-health dd').forEach(item => {
+    item.textContent = item.textContent.replace(/ · (?=\d{4}-\d{2}-\d{2}T)/g, ' · Checked ')
+      .replace(/\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,9})?(?:Z|[+-]\d{2}:\d{2})?/g, value => {
+        const normalized = value.replace(/(\.\d{3})\d+/, '$1');
+        const date = new Date(/[Z]|[+-]\d{2}:\d{2}$/.test(normalized) ? normalized : normalized + '+06:00');
+        return Number.isNaN(date.getTime()) ? value : date.toLocaleString('en-GB', {
+          timeZone: 'Asia/Dhaka', day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true
+        }) + ' (Dhaka)';
+      });
+  });
   const menu = document.querySelector('.nav-explore');
   document.addEventListener('click', event => { if (menu && !menu.contains(event.target)) menu.open = false; });
   document.addEventListener('keydown', event => { if (event.key === 'Escape' && menu?.open) { menu.open = false; menu.querySelector('summary').focus(); } });
