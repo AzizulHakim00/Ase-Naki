@@ -45,6 +45,10 @@ class LocalFlowTest {
   local.confirm(r.getId(),UtilityStatus.AVAILABLE,demo);
   assertThat(local.history(r.getId())).hasSize(1);
   assertThat(local.incidents(r.getArea().getId(),true)).anyMatch(i->i.reportIds().contains(r.getId())&&i.accounts()==1&&i.affected()==0);
+  mvc.perform(post("/dashboard/follow").with(user(demo)).with(csrf()).param("areaId",r.getArea().getId().toString())).andExpect(status().is3xxRedirection());
+  mvc.perform(get("/dashboard").with(user(demo))).andExpect(status().isOk()).andExpect(model().attribute("updateCount",2));
+  mvc.perform(post("/dashboard/read").with(user(demo)).with(csrf())).andExpect(status().is3xxRedirection());
+  mvc.perform(get("/dashboard").with(user(demo))).andExpect(model().attribute("updateCount",0));
   var real=reports.saveReport(form(),"demo@asenaki.bd");
   mvc.perform(post("/reports/"+real.getId()+"/confirm").with(user(demo)).with(csrf()).param("status","AVAILABLE")).andExpect(status().isForbidden());
  }
