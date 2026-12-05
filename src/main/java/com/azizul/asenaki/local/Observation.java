@@ -11,6 +11,7 @@ public class Observation {
   @Id @GeneratedValue(strategy=GenerationType.IDENTITY) private Long id;
   private Long reportId;
   private Long userId;
+  @Column(length=255) private String contextKey;
   @Enumerated(EnumType.STRING) private UtilityStatus status;
   private LocalDateTime observedAt;
 }

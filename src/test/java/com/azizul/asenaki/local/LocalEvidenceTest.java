@@ -28,7 +28,8 @@ class LocalEvidenceTest {
   assertThat(LocalEvidence.assess(List.of(signal(1,UtilityStatus.AVAILABLE,1),signal(2,UtilityStatus.UNAVAILABLE,2)),now).state()).startsWith("Conflicting");
  }
  @Test void deviceSilenceDoesNotEstablishElectricityLoss(){
-  var d=new ProbeDevice();d.setLatestObservedAt(Instant.now().minusSeconds(200));d.setSuccessfulChecks(0);d.setTotalChecks(2);
-  assertThat(ProbeService.state(d,Instant.now())).isEqualTo("Device unreachable — power and internet undetermined");
+  var at=Instant.parse("2026-12-05T09:00:00Z");
+  var d=new ProbeDevice();d.setCreatedAt(at.minusSeconds(3600));d.setLatestObservedAt(at.minusSeconds(200));d.setSuccessfulChecks(0);d.setTotalChecks(2);
+  assertThat(ProbeService.state(d,at)).isEqualTo("Device unreachable — power and internet undetermined");
  }
 }

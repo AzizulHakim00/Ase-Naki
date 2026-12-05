@@ -30,8 +30,12 @@ public class LocalController {
  @GetMapping("/monitoring-devices") public String devices(Authentication auth,Model model){
   model.addAttribute("devices",probes.mine(auth.getName()));model.addAttribute("areas",areas.findAllByOrderByNameAsc());return "devices";
  }
- @PostMapping("/monitoring-devices") public String enroll(Authentication auth,@RequestParam Long areaId,@RequestParam String name,RedirectAttributes flash){
-  flash.addFlashAttribute("probeToken",probes.enroll(auth.getName(),areaId,name));return "redirect:/monitoring-devices";
+ @PostMapping("/monitoring-devices") public String enroll(Authentication auth,@RequestParam(required=false) Long areaId,@RequestParam(defaultValue="") String name,RedirectAttributes flash,Model model){
+  try { flash.addFlashAttribute("probeToken",probes.enroll(auth.getName(),areaId,name));return "redirect:/monitoring-devices"; }
+  catch(IllegalArgumentException e) {
+   model.addAttribute("enrollmentError",e.getMessage());model.addAttribute("deviceName",name);model.addAttribute("selectedArea",areaId);
+   return devices(auth,model);
+  }
  }
  @PostMapping("/monitoring-devices/{id}/revoke") public String revoke(Authentication auth,@PathVariable Long id){probes.revoke(auth.getName(),id);return "redirect:/monitoring-devices";}
  @GetMapping("/monitoring-devices/{id}/history") @ResponseBody public Object history(Authentication auth,@PathVariable Long id){return probes.history(auth.getName(),id);}
