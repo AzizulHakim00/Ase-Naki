@@ -4,7 +4,8 @@
 <body>
 
 <header th:fragment="navbar" class="site-header">
-    <nav class="container nav-wrap">
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <nav class="container nav-wrap" aria-label="Main navigation">
         <a class="brand" th:href="@{/}">
             <img th:src="@{/images/app-icon.webp}" alt="Ase Naki icon"
                  width="48" height="48">
@@ -16,6 +17,8 @@
 
         <div class="nav-links">
             <a th:href="@{/}"><i class="bi bi-house-door"></i> Home</a>
+            <a class="primary-nav-link" th:href="@{/local-status}">Local status</a>
+            <a class="primary-nav-link" th:href="@{/reports}">Reports</a>
             <details class="nav-explore">
                 <summary>Explore <i class="bi bi-chevron-down" aria-hidden="true"></i></summary>
                 <div class="nav-explore-menu">
@@ -46,7 +49,7 @@
             </div>
         </div>
     </nav>
-    <div class="container pb-2" sec:authorize="isAuthenticated()"
+    <div class="container demo-session-note" sec:authorize="isAuthenticated()"
          th:if="${#authentication.name == 'showcase.admin@asenaki.bd'}">
         <small>Demo administrator — account controls and report management are active for demonstration data.</small>
     </div>
@@ -65,7 +68,9 @@
             <h3>Explore</h3>
             <ul>
                 <li><a th:href="@{/}">Community reports</a></li>
+                <li><a th:href="@{/local-status}">Local service status</a></li>
                 <li><a th:href="@{/reports/add}">Share a status</a></li>
+                <li><a th:href="@{/assistant}">Utility assistant</a></li>
             </ul>
         </div>
         <div>
@@ -78,7 +83,15 @@
         <span>Ase Naki? &copy; 2026</span>
     </div>
 <script defer th:src="@{/js/live-updates.js}"></script>
+<script defer th:src="@{/js/product.js}"></script>
 </footer>
 
+<nav th:fragment="workspaceNav" class="workspace-tabs" aria-label="Utility workspace">
+    <a href="/local-status"><i class="bi bi-broadcast" aria-hidden="true"></i> Local status</a>
+    <a href="/reports"><i class="bi bi-search" aria-hidden="true"></i> Reports</a>
+    <a href="/incidents"><i class="bi bi-geo-alt" aria-hidden="true"></i> Area observations</a>
+    <a href="/assistant"><i class="bi bi-chat-dots" aria-hidden="true"></i> Assistant</a>
+    <a href="/monitoring-devices"><i class="bi bi-router" aria-hidden="true"></i> My devices</a>
+</nav>
 </body>
 </html>

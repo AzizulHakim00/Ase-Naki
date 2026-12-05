@@ -12,10 +12,11 @@
           href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
     <link rel="stylesheet" th:href="@{/css/style.css}">
     <link rel="stylesheet" th:href="@{/css/dashboard.css}">
+    <link rel="stylesheet" th:href="@{/css/product.css}">
 </head>
 <body>
 <header th:replace="~{fragments/layout :: navbar}"></header>
-<main class="container dashboard-shell admin-workspace">
+<main id="main-content" tabindex="-1" class="container dashboard-shell admin-workspace">
     <aside class="dashboard-nav" aria-label="Administration navigation"><div class="workspace-label"><span class="workspace-avatar"><i class="bi bi-shield-lock" aria-hidden="true"></i></span><div><strong>Administration</strong><small>Community management</small></div></div><nav><a class="is-current" href="#overview"><i class="bi bi-grid" aria-hidden="true"></i> Overview</a><a href="#moderation"><i class="bi bi-clipboard-check" aria-hidden="true"></i> Report moderation</a><a href="#accounts"><i class="bi bi-people" aria-hidden="true"></i> Accounts</a><a href="#concerns"><i class="bi bi-flag" aria-hidden="true"></i> Reported concerns <span class="nav-count" th:text="${flagCount}">0</span></a><a href="/admin/sources"><i class="bi bi-broadcast" aria-hidden="true"></i> Sources &amp; notices <i class="bi bi-arrow-up-right nav-arrow" aria-hidden="true"></i></a></nav><div class="nav-help"><i class="bi bi-shield-check" aria-hidden="true"></i><strong>Keep the community useful</strong><p>Review context before hiding a report or disabling an account.</p><a href="/reports">View public reports <i class="bi bi-arrow-right" aria-hidden="true"></i></a></div></aside>
     <div class="dashboard-content" id="overview">
         <header class="dashboard-heading"><div><div class="dashboard-kicker">Administration</div><h1>Community overview</h1><p>Manage reports, support members and review community concerns.</p></div><a class="btn btn-brand" href="/admin/sources"><i class="bi bi-broadcast" aria-hidden="true"></i> Sources &amp; notices</a></header>
