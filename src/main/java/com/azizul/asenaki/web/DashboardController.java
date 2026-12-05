@@ -61,6 +61,8 @@ public class DashboardController {
                 org.springframework.data.domain.PageRequest.of(
                     0, 30, org.springframework.data.domain.Sort.by("updatedAt").descending()))
             .getContent());
+    model.addAttribute("updateCount", ((java.util.List<?>) model.getAttribute("notifications")).size()
+        + ((java.util.List<?>) model.getAttribute("followups")).size());
     return "dashboard";
   }
 
