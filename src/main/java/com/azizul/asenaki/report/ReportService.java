@@ -122,6 +122,10 @@ public class ReportService {
     report.setStatus(form.getStatus());
     report.setDescription(desc);
     report.setProvider(form.getProvider() == null ? null : form.getProvider().strip());
+    if (form.getObservedAt()!=null && form.getObservedAt().isAfter(LocalDateTime.now().plusMinutes(1)))
+      throw new IllegalArgumentException("Observation time cannot be in the future.");
+    if (form.getObservedAt()!=null) report.setObservedAt(form.getObservedAt());
+    else if (id==null) report.setObservedAt(LocalDateTime.now());
     report.setUpdatedAt(LocalDateTime.now());
     if (id == null) {
       report.setReporter(userService.findByEmail(email));

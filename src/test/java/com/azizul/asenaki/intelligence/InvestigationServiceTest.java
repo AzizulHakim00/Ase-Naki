@@ -29,7 +29,7 @@ class InvestigationServiceTest {
             mock(EvidenceRepository.class),
             mock(MonitoringQueryService.class),
             repository,
-            users);
+            users, mock(com.azizul.asenaki.local.LocalStatusService.class));
     var run = service.investigate("Is there an outage?", 1L, "me");
     assertThat(run.isAiAvailable()).isFalse();
     assertThat(run.getAnswer()).contains("unverified");
@@ -59,7 +59,7 @@ class InvestigationServiceTest {
             mock(EvidenceRepository.class),
             mock(MonitoringQueryService.class),
             repo,
-            users);
+            users, mock(com.azizul.asenaki.local.LocalStatusService.class));
     assertThat(service.investigate("What is happening?", 1L, "me").getAnswer())
         .doesNotContain("definitely restored");
   }

@@ -1,0 +1,7 @@
+.local-workspace { max-width:1100px; }
+#local-results small { display:block; color:var(--muted); margin-top:8px; }
+#live-connection { color:var(--green-dark); font-size:.85rem; }
+.probe-reading { padding:18px 0; border-bottom:1px solid var(--line); }
+.probe-reading p { margin:8px 0; }
+.probe-token { display:block; overflow-wrap:anywhere; padding:16px; background:var(--green-soft); border-radius:10px; }
+.workspace pre { overflow-wrap:anywhere; }

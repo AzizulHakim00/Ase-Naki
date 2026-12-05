@@ -17,3 +17,5 @@ jobs:
           cache: maven
       - name: Run tests
         run: ./mvnw --batch-mode verify
+      - name: Test opt-in monitoring agent
+        run: python -m unittest discover -s tools -p 'test_*.py'

@@ -38,6 +38,7 @@
         </div>
 
         <div class="action-row" th:if="${canManage}"><a class="btn btn-brand" th:href="@{/reports/{id}/edit(id=${report.id})}">Edit report</a><form th:action="@{/reports/{id}/delete(id=${report.id})}" method="post" onsubmit="return confirm('Delete this report and its photo?')"><button class="btn btn-outline-danger">Delete report</button></form></div><p class="alert alert-warning" th:if="${report.reportedAt.isBefore(T(java.time.LocalDateTime).now().minusHours(1))}">This observation is over an hour old. Current conditions may differ.</p><hr>
+        <p th:text="${'Observed: '+#temporals.format(report.effectiveObservedAt,'dd MMM yyyy HH:mm')+' (Dhaka)'}"></p><p class="alert alert-warning" th:if="${report.expired}">Expired observation. Current conditions are unknown unless neighbours provide fresh evidence.</p>
         <h2>What was reported</h2>
         <p class="details-description" th:text="${report.description}"></p>
 
@@ -56,6 +57,7 @@
                 </a>
             </div>
         </div>
+<section class="mt-4"><h2>What are you observing now?</h2><p>Confirm only your own current observation. Each account counts once, and evidence expires after 15 minutes.</p><form th:action="@{/reports/{id}/confirm(id=${report.id})}" method="post"><select class="form-select" name="status" aria-label="Current observed status"><option value="AVAILABLE">Working / restored</option><option value="UNAVAILABLE">Currently unavailable</option><option value="UNSTABLE">Unstable service</option></select><button class="btn btn-brand mt-2">Confirm my observation</button></form><small>Sign-in required. Demo accounts can confirm demo scenarios only.</small><h2 class="mt-4">Observation timeline</h2><p th:if="${observations.empty}">No follow-up observations yet.</p><p th:each="o:${observations}" th:text="${o.status.label+' · '+#temporals.format(o.observedAt,'dd MMM yyyy HH:mm')+' (Dhaka)'}"></p><a href="/local-status">View live area evidence →</a></section>
 <details><summary>Report a concern</summary><form th:action="@{/reports/{id}/flag(id=${report.id})}" method="post"><label for="reason">Why should this report be reviewed?</label><input class="form-control" name="reason" id="reason" minlength="5" maxlength="300" required><button class="btn btn-soft mt-2">Submit for review</button><small>Sign in is required. Your reason is visible to administrators.</small></form></details></article>
 </main>
 

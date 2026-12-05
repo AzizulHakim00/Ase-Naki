@@ -90,3 +90,7 @@ These are separate from the real administrator and the legacy classroom demo acc
 ### Homepage demonstration scenarios
 
 The homepage includes 18 database-backed demonstration scenarios across five utilities, clearly separated from real service observations. Demo account submissions are marked automatically. Demonstration reports are excluded from public report search, live service summaries, real-user notifications, incident grouping and the AI agent's report evidence. Their detail pages carry a demonstration notice. Demo users and administrators can edit and moderate them normally. Startup seeds missing scenarios by a stable key without duplicating records or undoing moderation.
+
+### Local neighbourhood pilot
+
+Open `/local-status` for live, expiring resident evidence and opt-in connectivity probes. `/monitoring-devices` provides device enrollment, one-time tokens, revocation and private reading history. Follow-up observations and restoration reports are on report detail pages. See [docs/LOCAL_MONITORING.md](docs/LOCAL_MONITORING.md) for the laptop agent, consent, evidence rules, free-hosting limitations and an end-to-end demonstration protocol. Physical electricity, gas and water sensing requires installed hardware; a missing heartbeat never establishes a power outage.

@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.*;
 @RequiredArgsConstructor
 public class DashboardController {
   private final UserService users;
+  private final com.azizul.asenaki.local.LocalStatusService local;
   private final UserRepository userRepo;
   private final UtilityReportRepository reports;
   private final AreaRepository areas;
@@ -41,6 +42,7 @@ public class DashboardController {
         u.getNotificationsReadAt() == null
             ? LocalDateTime.now().minusDays(7)
             : u.getNotificationsReadAt();
+    model.addAttribute("followups", local.updates(auth.getName(), u.getFollowedAreas(), since));
     model.addAttribute(
         "notifications",
         reports

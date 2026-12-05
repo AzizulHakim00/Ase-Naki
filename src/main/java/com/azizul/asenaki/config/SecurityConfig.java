@@ -32,14 +32,14 @@ public class SecurityConfig {
                         "/actuator/health",
                         "/error",
                         "/reports",
-                        "/incidents")
+                        "/incidents", "/local-status", "/api/local/status", "/api/local/events")
                     .permitAll()
                     .requestMatchers(HttpMethod.GET, "/reports/{id:[0-9]+}", "/evidence/**")
                     .permitAll()
                     .requestMatchers(
                         HttpMethod.POST,
                         "/internal/monitoring/refresh",
-                        "/internal/monitoring/notices")
+                        "/internal/monitoring/notices", "/api/probes/heartbeat")
                     .permitAll()
                     .requestMatchers("/admin/**")
                     .hasRole("ADMIN")
@@ -48,7 +48,7 @@ public class SecurityConfig {
         .csrf(
             csrf ->
                 csrf.ignoringRequestMatchers(
-                    "/internal/monitoring/refresh", "/internal/monitoring/notices"))
+                    "/internal/monitoring/refresh", "/internal/monitoring/notices", "/api/probes/heartbeat"))
         .formLogin(
             form ->
                 form.loginPage("/login")
