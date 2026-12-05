@@ -88,6 +88,7 @@
       else { const grid = el('div', null, 'local-incident-grid'); visible.forEach(i => grid.append(incidentCard(i))); content.append(grid); }
       content.append(probePanel(data.probes));
       results.replaceChildren(content);
+      if (force || !last) document.dispatchEvent(new CustomEvent('ase:content-revealed'));
       last = Date.now();
       connection.textContent = 'Updated ' + time(data.checkedAt) + ' · waiting for new evidence';
       connection.dataset.state = 'connected';

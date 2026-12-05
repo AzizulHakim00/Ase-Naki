@@ -15,7 +15,7 @@
     <link rel="stylesheet" th:href="@{/css/style.css}">
     <link rel="stylesheet" th:href="@{/css/product.css}">
 </head><body><header th:replace="~{fragments/layout :: navbar}"></header><main id="main-content" tabindex="-1" class="container workspace product-workspace">
-<nav th:replace="~{fragments/layout :: workspaceNav}"></nav>
+
 <header class="product-heading"><div><span class="eyebrow eyebrow-dark">Evidence, with context</span><h1>Area observations</h1><p>Follow local reports and review the original sources behind available notices.</p></div><a class="btn btn-soft" href="/local-status"><i class="bi bi-broadcast" aria-hidden="true"></i> Open live dashboard</a></header>
 <div class="context-banner"><i class="bi bi-info-circle" aria-hidden="true"></i><p>Each group combines an area, utility and provider. Freshness window: <strong>15 minutes</strong>. Account independence is not verified; no reports does not mean normal service.</p></div>
 <div class="content-section-heading"><div><h2>Recent service groups</h2><p>Includes expired groups from the latest collected reports.</p></div><span class="subtle-badge" th:text="${incidents.size() + ' groups'}"></span></div>
